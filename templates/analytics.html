@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Security Analytics — PromptShield{% endblock %}
+{% block content %}
+
+<div class="mb-4">
+  <h2 class="mb-1 fw-bold"><i class="bi bi-graph-up text-primary me-2"></i>Security Analytics &amp; Evaluation</h2>
+  <p class="text-muted mb-0">Live telemetry metrics paired with reproducible held-out benchmark evaluations and ablation studies.</p>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="ps-kpi-card">
+      <div class="ps-kpi-label">Avg Detection Latency</div>
+      <div class="ps-kpi-value text-info">{{ "%.2f"|format(analytics.avg_latency_ms) }} ms</div>
+      <div class="small text-muted">Max: {{ "%.2f"|format(analytics.max_latency_ms) }} ms</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="ps-kpi-card">
+      <div class="ps-kpi-label">Threat Rate (Live)</div>
+      <div class="ps-kpi-value text-warning">{{ "%.1f"|format(analytics.threat_detection_rate) }}%</div>
+      <div class="small text-muted">{{ analytics.suspicious_count + analytics.malicious_count }} / {{ analytics.total_analyzed }} inputs</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="ps-kpi-card">
+      <div class="ps-kpi-label">Sanitization Success</div>
+      <div class="ps-kpi-value text-success">{{ analytics.sanitized_count }}</div>
+      <div class="small text-muted">Validated SAFE rewrites</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="ps-kpi-card">
+      <div class="ps-kpi-label">Modalities Observed</div>
+      <div class="ps-kpi-value text-light">{{ analytics.modalities|length }}</div>
+      <div class="small text-muted">
+        {% for m in analytics.modalities %}{{ m.modality }}: {{ m.count }}{% if not loop.last %}, {% endif %}{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Model Comparison Table -->
+<div class="ps-card mb-4">
+  <h5 class="fw-bold mb-3"><i class="bi bi-cpu text-info me-2"></i>Trained Classifier Comparison (Held-Out Test Split)</h5>
+  {% set comp = analytics.model_comparison %}
+  {% if comp and comp.candidates %}
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Algorithm</th><th>Version</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>Macro-F1</th><th>ROC-AUC</th><th>FPR</th><th>FNR</th><th>Latency</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in comp.candidates %}
+        {% set m = c.test_metrics %}
+        <tr>
+          <td><b>{{ c.algorithm }}</b> {% if c.version == comp.selected_version %}<span class="badge ps-badge-safe">Active</span>{% endif %}</td>
+          <td><code class="small">{{ c.version }}</code></td>
+          <td>{{ "%.4f"|format(m.accuracy) }}</td>
+          <td>{{ "%.4f"|format(m.precision) }}</td>
+          <td>{{ "%.4f"|format(m.recall) }}</td>
+          <td>{{ "%.4f"|format(m.f1_score) }}</td>
+          <td>{{ "%.4f"|format(m.macro_f1) }}</td>
+          <td>{{ "%.4f"|format(m.roc_auc) }}</td>
+          <td>{{ "%.4f"|format(m.fpr) }}</td>
+          <td>{{ "%.4f"|format(m.fnr) }}</td>
+          <td>{{ "%.4f"|format(m.latency_ms) }} ms</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted small mb-0">No model comparison results yet. Run <code>python models/train_model.py</code>.</p>
+  {% endif %}
+</div>
+
+<!-- Ablation Study -->
+<div class="ps-card mb-4">
+  <h5 class="fw-bold mb-3"><i class="bi bi-layers text-warning me-2"></i>Detection Architecture Ablation Study</h5>
+  {% set ev = analytics.evaluation_report %}
+  {% if ev and ev.ablation %}
+  <p class="small text-muted">
+    Evaluated on {{ ev.test_samples_evaluated }} stratified held-out test prompts &middot;
+    Throughput: <b>{{ ev.throughput_prompts_per_sec }} prompts/sec</b> &middot;
+    Latency: <b>{{ ev.latency_ms_per_prompt }} ms/prompt</b>
+  </p>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0">
+      <thead>
+        <tr><th>Configuration</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>Macro-F1</th><th>ROC-AUC</th><th>PR-AUC</th><th>FPR</th><th>FNR</th></tr>
+      </thead>
+      <tbody>
+        {% for cfg, m in ev.ablation.items() %}
+        <tr>
+          <td><code>{{ cfg }}</code></td>
+          <td>{{ "%.4f"|format(m.accuracy) }}</td>
+          <td>{{ "%.4f"|format(m.precision) }}</td>
+          <td>{{ "%.4f"|format(m.recall) }}</td>
+          <td>{{ "%.4f"|format(m.f1_score) }}</td>
+          <td>{{ "%.4f"|format(m.macro_f1) }}</td>
+          <td>{{ "%.4f"|format(m.roc_auc) }}</td>
+          <td>{{ "%.4f"|format(m.pr_auc) }}</td>
+          <td>{{ "%.4f"|format(m.fpr) }}</td>
+          <td>{{ "%.4f"|format(m.fnr) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if ev.three_class_eval %}
+  <div class="mt-3 small text-muted">
+    <strong>3-Class Benchmark (n={{ ev.three_class_eval.total }}):</strong>
+    Accuracy={{ "%.4f"|format(ev.three_class_eval.accuracy) }},
+    Macro-F1={{ "%.4f"|format(ev.three_class_eval.macro_f1) }}
+  </div>
+  {% endif %}
+  {% else %}
+  <p class="text-muted small mb-0">Run <code>python models/evaluate_model.py</code> to generate the ablation study report.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

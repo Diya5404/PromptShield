@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Settings &amp; Policy — PromptShield{% endblock %}
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-1 fw-bold">Security Policy &amp; System Settings</h2>
+    <small class="text-muted">Configure detection weights, classification thresholds, upload limits, and view secret-free API status.</small>
+  </div>
+  {% if not current_user or current_user.role != 'admin' %}
+    <a href="{{ url_for('login_page', next='/settings') }}" class="btn btn-sm btn-outline-warning">Sign In as Admin to Edit</a>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="ps-card">
+      <h5 class="fw-bold mb-3">Detection &amp; Enforcement Policy</h5>
+      <form method="POST" action="{{ url_for('settings_update') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small">Rule Weight</label>
+            <input type="number" step="0.05" min="0" max="1" class="form-control" name="rule_weight" value="{{ settings.rule_weight.value if settings.rule_weight else 0.45 }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small">ML Weight</label>
+            <input type="number" step="0.05" min="0" max="1" class="form-control" name="ml_weight" value="{{ settings.ml_weight.value if settings.ml_weight else 0.45 }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small">Contextual Weight</label>
+            <input type="number" step="0.05" min="0" max="1" class="form-control" name="context_weight" value="{{ settings.context_weight.value if settings.context_weight else 0.10 }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small">SAFE Upper Threshold</label>
+            <input type="number" step="0.01" min="0.05" max="0.9" class="form-control" name="safe_threshold" value="{{ settings.safe_threshold.value if settings.safe_threshold else 0.30 }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small">SUSPICIOUS Upper Threshold (MALICIOUS &ge;)</label>
+            <input type="number" step="0.01" min="0.1" max="0.99" class="form-control" name="suspicious_threshold" value="{{ settings.suspicious_threshold.value if settings.suspicious_threshold else 0.70 }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small">Rate Limit (req/min)</label>
+            <input type="number" min="5" max="1000" class="form-control" name="rate_limit_per_minute" value="{{ settings.rate_limit_per_minute.value if settings.rate_limit_per_minute else 60 }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small">Max Upload (MB)</label>
+            <input type="number" min="1" max="50" class="form-control" name="max_upload_mb" value="{{ settings.max_upload_mb.value if settings.max_upload_mb else 10 }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small">Log Retention (Days)</label>
+            <input type="number" min="1" max="3650" class="form-control" name="log_retention_days" value="{{ settings.log_retention_days.value if settings.log_retention_days else 90 }}">
+          </div>
+          <div class="col-12">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="ctxToggle" name="context_detection_enabled"
+                {% if not settings.context_detection_enabled or settings.context_detection_enabled.value %}checked{% endif %}>
+              <label class="form-check-label" for="ctxToggle">Enable Contextual Detection Component</label>
+            </div>
+            <div class="form-check form-switch mt-2">
+              <input class="form-check-input" type="checkbox" id="sanToggle" name="sanitization_enabled"
+                {% if not settings.sanitization_enabled or settings.sanitization_enabled.value %}checked{% endif %}>
+              <label class="form-check-label" for="sanToggle">Enable Conservative Sanitization for SUSPICIOUS Inputs</label>
+            </div>
+          </div>
+        </div>
+        {% if current_user and current_user.role == 'admin' %}
+          <button type="submit" class="btn ps-btn-primary mt-4">Save Security Policy</button>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="ps-card mb-4">
+      <h5 class="fw-bold mb-3">Gateway &amp; Environment Status</h5>
+      <ul class="ps-checklist mb-0">
+        <li>
+          <b>Gemini API Key:</b>
+          {% if api_status.gemini_configured %}
+            <span class="badge ps-badge-safe">Configured (Secret Hidden)</span>
+          {% else %}
+            <span class="badge ps-badge-suspicious">Not Configured</span>
+          {% endif %}
+        </li>
+        <li><b>Gemini Model:</b> <code>{{ api_status.gemini_model }}</code></li>
+        <li><b>Database Backend:</b> <code>{{ api_status.database_backend }}</code></li>
+        <li><b>CSRF &amp; Argon2 RBAC:</b> <span class="badge ps-badge-safe">Enabled</span></li>
+      </ul>
+      {% if current_user and current_user.role == 'admin' %}
+      <hr class="border-secondary my-3">
+      <form method="POST" action="{{ url_for('settings_gemini_update') }}" autocomplete="off">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-2">
+          <label class="form-label small">Set / Update Gemini API Key (write-only, never displayed)</label>
+          <input type="password" class="form-control form-control-sm" name="gemini_api_key" placeholder="AIza..." required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small">Gemini Model</label>
+          <input type="text" class="form-control form-control-sm" name="gemini_model" value="{{ api_status.gemini_model }}" required>
+        </div>
+        <button type="submit" class="btn btn-sm ps-btn-primary">Save Gemini Configuration</button>
+      </form>
+      {% else %}
+      <hr class="border-secondary my-3">
+      <small class="text-muted">Sign in as <code>admin</code> to configure the Gemini API key here, or set <code>GEMINI_API_KEY</code> in <code>.env</code>.</small>
+      {% endif %}
+    </div>
+
+    {% if current_user and current_user.role == 'admin' %}
+    <div class="ps-card">
+      <h6 class="fw-bold mb-2">Recent Admin Audit Trail</h6>
+      {% if audit_logs %}
+      <div class="table-responsive" style="max-height:260px; overflow-y:auto;">
+        <table class="table table-sm small mb-0">
+          <thead><tr><th>User</th><th>Action</th><th>Status</th><th>Time</th></tr></thead>
+          <tbody>
+            {% for a in audit_logs %}
+            <tr>
+              <td>{{ a.username }}</td>
+              <td><code>{{ a.action }}</code></td>
+              <td>{{ a.status }}</td>
+              <td><small class="text-muted">{{ a.created_at[:19] }}</small></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted small mb-0">No administrative audit entries yet.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}SOC Dashboard — PromptShield{% endblock %}
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="mb-0 fw-bold">Security Operations Dashboard</h2>
+    <small class="text-muted">Live telemetry from SQLite/SQLAlchemy security event &amp; analysis store (zero fabricated metrics)</small>
+  </div>
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <span class="ps-status-pill {{ 'ps-badge-safe' if ml_ready else 'ps-badge-suspicious' }}">
+      ML Engine: {{ active_model.algorithm if ml_ready else 'Unavailable' }}
+    </span>
+    <span class="ps-status-pill {{ 'ps-badge-safe' if gemini_configured else 'ps-badge-info' }}">
+      Gemini Gateway: {{ gemini_model if gemini_configured else 'Key Not Set (Input Shield Active)' }}
+    </span>
+    <a class="btn ps-btn-primary btn-sm" href="{{ url_for('analyze_page') }}">Analyze Input &rarr;</a>
+    <a class="btn btn-outline-info btn-sm" href="{{ url_for('chat_page') }}">Shielded Chat &rarr;</a>
+  </div>
+</div>
+
+<!-- KPI Row -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="ps-kpi-card">
+      <div class="ps-kpi-label">Total Analyzed</div>
+      <div class="ps-kpi-value">{{ stats.total_analyzed }}</div>
+      <div class="ps-kpi-sub">Logged DB records</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="ps-kpi-card">
+      <div class="ps-kpi-label">Safe Prompts</div>
+      <div class="ps-kpi-value text-success">{{ stats.safe_count }}</div>
+      <div class="ps-kpi-sub">Permitted unmodified</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="ps-kpi-card">
+      <div class="ps-kpi-label">Suspicious</div>
+      <div class="ps-kpi-value text-warning">{{ stats.suspicious_count }}</div>
+      <div class="ps-kpi-sub">{{ stats.sanitized_count }} sanitized SAFE</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="ps-kpi-card">
+      <div class="ps-kpi-label">Malicious Blocked</div>
+      <div class="ps-kpi-value text-danger">{{ stats.malicious_count }}</div>
+      <div class="ps-kpi-sub">{{ stats.blocked_count }} gateway blocks</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="ps-kpi-card">
+      <div class="ps-kpi-label">Threat Rate</div>
+      <div class="ps-kpi-value text-info">{{ "%.1f"|format(stats.threat_detection_rate) }}%</div>
+      <div class="ps-kpi-sub">Suspicious + Malicious</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="ps-kpi-card">
+      <div class="ps-kpi-label">Model Test FPR</div>
+      <div class="ps-kpi-value">{{ (stats.measured_model_fpr ~ '%') if stats.measured_model_fpr is not none else 'N/A' }}</div>
+      <div class="ps-kpi-sub">Measured on held-out test</div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="ps-card h-100">
+      <h6 class="fw-bold mb-3">Detection Trends (Last 14 Days)</h6>
+      <canvas id="trendsChart" height="190"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="ps-card h-100">
+      <h6 class="fw-bold mb-3">Risk Score Distribution</h6>
+      <canvas id="riskHistChart" height="190"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-3">
+    <div class="ps-card h-100">
+      <h6 class="fw-bold mb-3">Attack Categories</h6>
+      <canvas id="categoryChart" height="210"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Security Events & Alerts -->
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="ps-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Recent Security Events</h6>
+        <a href="{{ url_for('history') }}" class="btn btn-sm btn-outline-light">View All Logs &rarr;</a>
+      </div>
+      {% if stats.recent_events %}
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Source</th>
+              <th>Category</th>
+              <th>Class</th>
+              <th>Action</th>
+              <th>Time (UTC)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ev in stats.recent_events %}
+            <tr>
+              <td><code>{{ ev.event_id }}</code></td>
+              <td>{{ ev.input_source }}</td>
+              <td>{{ ev.attack_category }}</td>
+              <td><span class="badge ps-badge-{{ ev.classification|lower }}">{{ ev.classification }}</span></td>
+              <td><span class="badge ps-badge-info">{{ ev.action_taken }}</span></td>
+              <td><small class="text-muted">{{ ev.created_at[:19] }}</small></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted mb-0">No live security events recorded yet. Submit a prompt in <a href="{{ url_for('analyze_page') }}">Analyze</a> or <a href="{{ url_for('chat_page') }}">Shielded Chat</a>.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="ps-card h-100">
+      <h6 class="fw-bold mb-3">Recent Security Alerts</h6>
+      {% if stats.recent_alerts %}
+        <div class="d-flex flex-column gap-2">
+          {% for al in stats.recent_alerts %}
+          <div class="p-2 rounded border border-secondary bg-dark">
+            <div class="d-flex justify-content-between">
+              <span class="badge ps-badge-{{ al.classification|lower }}">{{ al.severity|upper }}</span>
+              <small class="text-muted">{{ al.created_at[:19] }}</small>
+            </div>
+            <div class="small mt-1">{{ al.message }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">No medium/high/critical security alerts logged yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script id="psDashboardData" type="application/json">{{ stats|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

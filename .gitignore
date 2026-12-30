@@ -1,0 +1,37 @@
+# Environment & Secrets (NEVER commit)
+.env
+*.env.local
+
+# Virtual environments & caches
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local SQLite databases & runtime uploads
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+uploads/*
+!uploads/.gitkeep
+results/result_*.json
+
+# Large cached external datasets & split CSVs (reproducible via data/fetch_external_datasets.py & data/build_dataset.py)
+data/raw/
+data/external/
+data/processed/
+data/prompt_dataset.csv
+
+# Large archival Random Forest artifacts
+models/versions/v2_random_forest_*
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.log

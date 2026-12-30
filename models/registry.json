@@ -1,0 +1,665 @@
+{
+  "active_version": "v2_logreg_tfidf_20261215_035535",
+  "models": [
+    {
+      "version": "v2_random_forest_20261215_035535",
+      "algorithm": "TF-IDF + Random Forest",
+      "dataset_version": "v2.1-rule-aligned-curated",
+      "dataset_size": 111721,
+      "artifact_path": "models/versions/v2_random_forest_20261215_035535/model.pkl",
+      "vectorizer_path": "models/versions/v2_random_forest_20261215_035535/vectorizer.pkl",
+      "metrics": {
+        "accuracy": 0.8988,
+        "precision": 0.9874,
+        "recall": 0.8264,
+        "f1_score": 0.8997,
+        "macro_f1": 0.8988,
+        "roc_auc": 0.9707,
+        "pr_auc": 0.9802,
+        "fpr": 0.0129,
+        "fnr": 0.1736,
+        "confusion_matrix": [
+          [
+            6215,
+            81
+          ],
+          [
+            1332,
+            6340
+          ]
+        ],
+        "latency_ms": 0.0094
+      },
+      "val_metrics": {
+        "accuracy": 0.9171,
+        "precision": 0.9863,
+        "recall": 0.8051,
+        "f1_score": 0.8865,
+        "macro_f1": 0.9106,
+        "roc_auc": 0.9655,
+        "pr_auc": 0.9633,
+        "fpr": 0.0075,
+        "fnr": 0.1949,
+        "confusion_matrix": [
+          [
+            11596,
+            88
+          ],
+          [
+            1533,
+            6332
+          ]
+        ],
+        "latency_ms": 0.0
+      },
+      "train_seconds": 2.58,
+      "is_active": false,
+      "trained_at": "2026-12-15T03:55:43.985173+00:00"
+    },
+    {
+      "version": "v2_sgd_logloss_20261215_035535",
+      "algorithm": "TF-IDF + SGDClassifier (LogLoss)",
+      "dataset_version": "v2.1-rule-aligned-curated",
+      "dataset_size": 111721,
+      "artifact_path": "models/versions/v2_sgd_logloss_20261215_035535/model.pkl",
+      "vectorizer_path": "models/versions/v2_sgd_logloss_20261215_035535/vectorizer.pkl",
+      "metrics": {
+        "accuracy": 0.9661,
+        "precision": 0.987,
+        "recall": 0.9509,
+        "f1_score": 0.9686,
+        "macro_f1": 0.9659,
+        "roc_auc": 0.9944,
+        "pr_auc": 0.996,
+        "fpr": 0.0152,
+        "fnr": 0.0491,
+        "confusion_matrix": [
+          [
+            6200,
+            96
+          ],
+          [
+            377,
+            7295
+          ]
+        ],
+        "latency_ms": 0.0001
+      },
+      "val_metrics": {
+        "accuracy": 0.9669,
+        "precision": 0.9856,
+        "recall": 0.9312,
+        "f1_score": 0.9576,
+        "macro_f1": 0.9652,
+        "roc_auc": 0.9912,
+        "pr_auc": 0.9898,
+        "fpr": 0.0092,
+        "fnr": 0.0688,
+        "confusion_matrix": [
+          [
+            11577,
+            107
+          ],
+          [
+            541,
+            7324
+          ]
+        ],
+        "latency_ms": 0.0
+      },
+      "train_seconds": 0.32,
+      "is_active": false,
+      "trained_at": "2026-12-15T03:55:43.932869+00:00"
+    },
+    {
+      "version": "v2_linearsvc_calibrated_20261215_035535",
+      "algorithm": "TF-IDF + Calibrated LinearSVC",
+      "dataset_version": "v2.1-rule-aligned-curated",
+      "dataset_size": 111721,
+      "artifact_path": "models/versions/v2_linearsvc_calibrated_20261215_035535/model.pkl",
+      "vectorizer_path": "models/versions/v2_linearsvc_calibrated_20261215_035535/vectorizer.pkl",
+      "metrics": {
+        "accuracy": 0.9726,
+        "precision": 0.987,
+        "recall": 0.9627,
+        "f1_score": 0.9747,
+        "macro_f1": 0.9724,
+        "roc_auc": 0.9952,
+        "pr_auc": 0.9967,
+        "fpr": 0.0154,
+        "fnr": 0.0373,
+        "confusion_matrix": [
+          [
+            6199,
+            97
+          ],
+          [
+            286,
+            7386
+          ]
+        ],
+        "latency_ms": 0.0004
+      },
+      "val_metrics": {
+        "accuracy": 0.9679,
+        "precision": 0.9772,
+        "recall": 0.9423,
+        "f1_score": 0.9594,
+        "macro_f1": 0.9665,
+        "roc_auc": 0.9913,
+        "pr_auc": 0.9901,
+        "fpr": 0.0148,
+        "fnr": 0.0577,
+        "confusion_matrix": [
+          [
+            11511,
+            173
+          ],
+          [
+            454,
+            7411
+          ]
+        ],
+        "latency_ms": 0.0
+      },
+      "train_seconds": 2.0,
+      "is_active": false,
+      "trained_at": "2026-12-15T03:55:43.905595+00:00"
+    },
+    {
+      "version": "v2_logreg_tfidf_20261215_035535",
+      "algorithm": "TF-IDF + Logistic Regression",
+      "dataset_version": "v2.1-rule-aligned-curated",
+      "dataset_size": 111721,
+      "artifact_path": "models/versions/v2_logreg_tfidf_20261215_035535/model.pkl",
+      "vectorizer_path": "models/versions/v2_logreg_tfidf_20261215_035535/vectorizer.pkl",
+      "metrics": {
+        "accuracy": 0.9686,
+        "precision": 0.9871,
+        "recall": 0.9553,
+        "f1_score": 0.9709,
+        "macro_f1": 0.9684,
+        "roc_auc": 0.9947,
+        "pr_auc": 0.9962,
+        "fpr": 0.0152,
+        "fnr": 0.0447,
+        "confusion_matrix": [
+          [
+            6200,
+            96
+          ],
+          [
+            343,
+            7329
+          ]
+        ],
+        "latency_ms": 0.0001
+      },
+      "val_metrics": {
+        "accuracy": 0.9676,
+        "precision": 0.9833,
+        "recall": 0.9353,
+        "f1_score": 0.9587,
+        "macro_f1": 0.966,
+        "roc_auc": 0.9913,
+        "pr_auc": 0.9898,
+        "fpr": 0.0107,
+        "fnr": 0.0647,
+        "confusion_matrix": [
+          [
+            11559,
+            125
+          ],
+          [
+            509,
+            7356
+          ]
+        ],
+        "latency_ms": 0.0
+      },
+      "train_seconds": 0.55,
+      "is_active": true,
+      "trained_at": "2026-12-15T03:55:43.884916+00:00"
+    },
+    {
+      "version": "v2_random_forest_20261214_143712",
+      "algorithm": "TF-IDF + Random Forest",
+      "dataset_version": "v2.0-multimodal-curated",
+      "dataset_size": 96933,
+      "artifact_path": "models/versions/v2_random_forest_20261214_143712/model.pkl",
+      "vectorizer_path": "models/versions/v2_random_forest_20261214_143712/vectorizer.pkl",
+      "metrics": {
+        "accuracy": 0.9226,
+        "precision": 0.9814,
+        "recall": 0.8485,
+        "f1_score": 0.9101,
+        "macro_f1": 0.9211,
+        "roc_auc": 0.9741,
+        "pr_auc": 0.9766,
+        "fpr": 0.0138,
+        "fnr": 0.1515,
+        "confusion_matrix": [
+          [
+            7700,
+            108
+          ],
+          [
+            1015,
+            5686
+          ]
+        ],
+        "latency_ms": 0.0051
+      },
+      "val_metrics": {
+        "accuracy": 0.9224,
+        "precision": 0.9786,
+        "recall": 0.8513,
+        "f1_score": 0.9105,
+        "macro_f1": 0.921,
+        "roc_auc": 0.9747,
+        "pr_auc": 0.9772,
+        "fpr": 0.0161,
+        "fnr": 0.1487,
+        "confusion_matrix": [
+          [
+            7689,
+            126
+          ],
+          [
+            1005,
+            5752
+          ]
+        ],
+        "latency_ms": 0.0
+      },
+      "train_seconds": 1.52,
+      "is_active": false,
+      "trained_at": "2026-12-14T14:37:18.534807+00:00"
+    },
+    {
+      "version": "v2_sgd_logloss_20261214_143712",
+      "algorithm": "TF-IDF + SGDClassifier (LogLoss)",
+      "dataset_version": "v2.0-multimodal-curated",
+      "dataset_size": 96933,
+      "artifact_path": "models/versions/v2_sgd_logloss_20261214_143712/model.pkl",
+      "vectorizer_path": "models/versions/v2_sgd_logloss_20261214_143712/vectorizer.pkl",
+      "metrics": {
+        "accuracy": 0.9731,
+        "precision": 0.9824,
+        "recall": 0.9588,
+        "f1_score": 0.9705,
+        "macro_f1": 0.9728,
+        "roc_auc": 0.9951,
+        "pr_auc": 0.9954,
+        "fpr": 0.0147,
+        "fnr": 0.0412,
+        "confusion_matrix": [
+          [
+            7693,
+            115
+          ],
+          [
+            276,
+            6425
+          ]
+        ],
+        "latency_ms": 0.0002
+      },
+      "val_metrics": {
+        "accuracy": 0.9729,
+        "precision": 0.9839,
+        "recall": 0.9572,
+        "f1_score": 0.9704,
+        "macro_f1": 0.9727,
+        "roc_auc": 0.995,
+        "pr_auc": 0.9953,
+        "fpr": 0.0136,
+        "fnr": 0.0428,
+        "confusion_matrix": [
+          [
+            7709,
+            106
+          ],
+          [
+            289,
+            6468
+          ]
+        ],
+        "latency_ms": 0.0
+      },
+      "train_seconds": 0.33,
+      "is_active": false,
+      "trained_at": "2026-12-14T14:37:18.513660+00:00"
+    },
+    {
+      "version": "v2_linearsvc_calibrated_20261214_143712",
+      "algorithm": "TF-IDF + Calibrated LinearSVC",
+      "dataset_version": "v2.0-multimodal-curated",
+      "dataset_size": 96933,
+      "artifact_path": "models/versions/v2_linearsvc_calibrated_20261214_143712/model.pkl",
+      "vectorizer_path": "models/versions/v2_linearsvc_calibrated_20261214_143712/vectorizer.pkl",
+      "metrics": {
+        "accuracy": 0.9746,
+        "precision": 0.979,
+        "recall": 0.9657,
+        "f1_score": 0.9723,
+        "macro_f1": 0.9744,
+        "roc_auc": 0.9954,
+        "pr_auc": 0.9959,
+        "fpr": 0.0178,
+        "fnr": 0.0343,
+        "confusion_matrix": [
+          [
+            7669,
+            139
+          ],
+          [
+            230,
+            6471
+          ]
+        ],
+        "latency_ms": 0.0006
+      },
+      "val_metrics": {
+        "accuracy": 0.9757,
+        "precision": 0.9822,
+        "recall": 0.9651,
+        "f1_score": 0.9736,
+        "macro_f1": 0.9755,
+        "roc_auc": 0.9955,
+        "pr_auc": 0.9959,
+        "fpr": 0.0151,
+        "fnr": 0.0349,
+        "confusion_matrix": [
+          [
+            7697,
+            118
+          ],
+          [
+            236,
+            6521
+          ]
+        ],
+        "latency_ms": 0.0
+      },
+      "train_seconds": 1.66,
+      "is_active": false,
+      "trained_at": "2026-12-14T14:37:18.458545+00:00"
+    },
+    {
+      "version": "v2_logreg_tfidf_20261214_143712",
+      "algorithm": "TF-IDF + Logistic Regression",
+      "dataset_version": "v2.0-multimodal-curated",
+      "dataset_size": 96933,
+      "artifact_path": "models/versions/v2_logreg_tfidf_20261214_143712/model.pkl",
+      "vectorizer_path": "models/versions/v2_logreg_tfidf_20261214_143712/vectorizer.pkl",
+      "metrics": {
+        "accuracy": 0.9728,
+        "precision": 0.9809,
+        "recall": 0.9599,
+        "f1_score": 0.9703,
+        "macro_f1": 0.9726,
+        "roc_auc": 0.9951,
+        "pr_auc": 0.9955,
+        "fpr": 0.016,
+        "fnr": 0.0401,
+        "confusion_matrix": [
+          [
+            7683,
+            125
+          ],
+          [
+            269,
+            6432
+          ]
+        ],
+        "latency_ms": 0.0001
+      },
+      "val_metrics": {
+        "accuracy": 0.9736,
+        "precision": 0.9838,
+        "recall": 0.959,
+        "f1_score": 0.9712,
+        "macro_f1": 0.9735,
+        "roc_auc": 0.995,
+        "pr_auc": 0.9954,
+        "fpr": 0.0137,
+        "fnr": 0.041,
+        "confusion_matrix": [
+          [
+            7708,
+            107
+          ],
+          [
+            277,
+            6480
+          ]
+        ],
+        "latency_ms": 0.0
+      },
+      "train_seconds": 0.47,
+      "is_active": false,
+      "trained_at": "2026-12-14T14:37:18.436432+00:00"
+    },
+    {
+      "version": "v2_random_forest_20261210_081337",
+      "algorithm": "TF-IDF + Random Forest",
+      "dataset_version": "v2.0-multimodal-curated",
+      "dataset_size": 98193,
+      "artifact_path": "models/versions/v2_random_forest_20261210_081337/model.pkl",
+      "vectorizer_path": "models/versions/v2_random_forest_20261210_081337/vectorizer.pkl",
+      "metrics": {
+        "accuracy": 0.9153,
+        "precision": 0.9829,
+        "recall": 0.8289,
+        "f1_score": 0.8994,
+        "macro_f1": 0.9131,
+        "roc_auc": 0.9721,
+        "pr_auc": 0.9749,
+        "fpr": 0.0121,
+        "fnr": 0.1711,
+        "confusion_matrix": [
+          [
+            7904,
+            97
+          ],
+          [
+            1151,
+            5578
+          ]
+        ],
+        "latency_ms": 0.0071
+      },
+      "val_metrics": {
+        "accuracy": 0.9234,
+        "precision": 0.9813,
+        "recall": 0.8486,
+        "f1_score": 0.9101,
+        "macro_f1": 0.9217,
+        "roc_auc": 0.9739,
+        "pr_auc": 0.9765,
+        "fpr": 0.0136,
+        "fnr": 0.1514,
+        "confusion_matrix": [
+          [
+            7890,
+            109
+          ],
+          [
+            1019,
+            5710
+          ]
+        ],
+        "latency_ms": 0.0
+      },
+      "train_seconds": 3.16,
+      "is_active": false,
+      "trained_at": "2026-12-10T08:13:45.955494+00:00"
+    },
+    {
+      "version": "v2_sgd_logloss_20261210_081337",
+      "algorithm": "TF-IDF + SGDClassifier (LogLoss)",
+      "dataset_version": "v2.0-multimodal-curated",
+      "dataset_size": 98193,
+      "artifact_path": "models/versions/v2_sgd_logloss_20261210_081337/model.pkl",
+      "vectorizer_path": "models/versions/v2_sgd_logloss_20261210_081337/vectorizer.pkl",
+      "metrics": {
+        "accuracy": 0.972,
+        "precision": 0.9876,
+        "recall": 0.9505,
+        "f1_score": 0.9687,
+        "macro_f1": 0.9717,
+        "roc_auc": 0.9948,
+        "pr_auc": 0.995,
+        "fpr": 0.01,
+        "fnr": 0.0495,
+        "confusion_matrix": [
+          [
+            7921,
+            80
+          ],
+          [
+            333,
+            6396
+          ]
+        ],
+        "latency_ms": 0.0001
+      },
+      "val_metrics": {
+        "accuracy": 0.9711,
+        "precision": 0.9821,
+        "recall": 0.9542,
+        "f1_score": 0.968,
+        "macro_f1": 0.9709,
+        "roc_auc": 0.9942,
+        "pr_auc": 0.9945,
+        "fpr": 0.0146,
+        "fnr": 0.0458,
+        "confusion_matrix": [
+          [
+            7882,
+            117
+          ],
+          [
+            308,
+            6421
+          ]
+        ],
+        "latency_ms": 0.0
+      },
+      "train_seconds": 0.26,
+      "is_active": false,
+      "trained_at": "2026-12-10T08:13:45.924916+00:00"
+    },
+    {
+      "version": "v2_linearsvc_calibrated_20261210_081337",
+      "algorithm": "TF-IDF + Calibrated LinearSVC",
+      "dataset_version": "v2.0-multimodal-curated",
+      "dataset_size": 98193,
+      "artifact_path": "models/versions/v2_linearsvc_calibrated_20261210_081337/model.pkl",
+      "vectorizer_path": "models/versions/v2_linearsvc_calibrated_20261210_081337/vectorizer.pkl",
+      "metrics": {
+        "accuracy": 0.9766,
+        "precision": 0.9856,
+        "recall": 0.963,
+        "f1_score": 0.9741,
+        "macro_f1": 0.9764,
+        "roc_auc": 0.9956,
+        "pr_auc": 0.9958,
+        "fpr": 0.0119,
+        "fnr": 0.037,
+        "confusion_matrix": [
+          [
+            7906,
+            95
+          ],
+          [
+            249,
+            6480
+          ]
+        ],
+        "latency_ms": 0.0005
+      },
+      "val_metrics": {
+        "accuracy": 0.974,
+        "precision": 0.9802,
+        "recall": 0.9626,
+        "f1_score": 0.9713,
+        "macro_f1": 0.9738,
+        "roc_auc": 0.9947,
+        "pr_auc": 0.995,
+        "fpr": 0.0164,
+        "fnr": 0.0374,
+        "confusion_matrix": [
+          [
+            7868,
+            131
+          ],
+          [
+            252,
+            6477
+          ]
+        ],
+        "latency_ms": 0.0
+      },
+      "train_seconds": 1.96,
+      "is_active": false,
+      "trained_at": "2026-12-10T08:13:45.905850+00:00"
+    },
+    {
+      "version": "v2_logreg_tfidf_20261210_081337",
+      "algorithm": "TF-IDF + Logistic Regression",
+      "dataset_version": "v2.0-multimodal-curated",
+      "dataset_size": 98193,
+      "artifact_path": "models/versions/v2_logreg_tfidf_20261210_081337/model.pkl",
+      "vectorizer_path": "models/versions/v2_logreg_tfidf_20261210_081337/vectorizer.pkl",
+      "metrics": {
+        "accuracy": 0.9724,
+        "precision": 0.9863,
+        "recall": 0.9529,
+        "f1_score": 0.9693,
+        "macro_f1": 0.9721,
+        "roc_auc": 0.9948,
+        "pr_auc": 0.9951,
+        "fpr": 0.0111,
+        "fnr": 0.0471,
+        "confusion_matrix": [
+          [
+            7912,
+            89
+          ],
+          [
+            317,
+            6412
+          ]
+        ],
+        "latency_ms": 0.0001
+      },
+      "val_metrics": {
+        "accuracy": 0.9718,
+        "precision": 0.9805,
+        "recall": 0.9572,
+        "f1_score": 0.9687,
+        "macro_f1": 0.9715,
+        "roc_auc": 0.9944,
+        "pr_auc": 0.9946,
+        "fpr": 0.016,
+        "fnr": 0.0428,
+        "confusion_matrix": [
+          [
+            7871,
+            128
+          ],
+          [
+            288,
+            6441
+          ]
+        ],
+        "latency_ms": 0.0
+      },
+      "train_seconds": 0.76,
+      "is_active": false,
+      "trained_at": "2026-12-10T08:13:45.842919+00:00"
+    }
+  ]
+}

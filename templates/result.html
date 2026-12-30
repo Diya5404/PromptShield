@@ -1,0 +1,562 @@
+{% extends "base.html" %}
+{% block title %}Analysis Result — PromptShield{% endblock %}
+{% block content %}
+
+{% if not result.success %}
+  <div class="alert alert-danger bg-dark text-danger border-danger">
+    <strong>Extraction / Analysis Error:</strong> {{ result.error }}
+  </div>
+  <a href="{{ url_for('analyze_page') }}" class="btn ps-btn-primary">&larr; Back to Analyzer</a>
+
+{% else %}
+
+{% set st = result.statuses if result.statuses is defined else {} %}
+{% set inj = result.detectors.prompt_injection if result.detectors is defined and result.detectors.prompt_injection is defined else {} %}
+{% set harm = result.detectors.harmful_intent if result.detectors is defined and result.detectors.harmful_intent is defined else {} %}
+{% set obf = result.detectors.obfuscation if result.detectors is defined and result.detectors.obfuscation is defined else {} %}
+{% set ben = result.detectors.benign_context if result.detectors is defined and result.detectors.benign_context is defined else {} %}
+{% set docsec = result.detectors.document_security if result.detectors is defined and result.detectors.document_security is defined else {} %}
+
+{% set prompt_cls = st.prompt_classification|default(result.classification.label) %}
+{% set doc_status = st.document_security|default(docsec.status|default('CLEAN')) %}
+{% set ext_status = st.extraction_status|default(result.extraction_status|default('COMPLETE')) %}
+{% set ocr_status = st.ocr_status|default(result.ocr_status|default('NOT_REQUIRED')) %}
+{% set enforce_dec = st.enforcement_decision|default(result.classification.enforcement_decision|default(result.gateway.decision)) %}
+
+<div class="ps-steps mb-4">
+  <span class="ps-step done">1. Input Validated</span>
+  <span class="ps-step done">2. Extraction ({{ ext_status }})</span>
+  <span class="ps-step done">3. Independent Detectors ({{ result.latency_ms }} ms)</span>
+  <span class="ps-step active">4. Enforcement: {{ enforce_dec }}</span>
+</div>
+
+<!-- Distinct Multi-Status Summary Strip -->
+<div class="ps-card mb-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h5 class="mb-0 fw-bold">
+      {{ result.input_type|upper }} Security Scan Report
+      {% if result.original_filename %}&mdash; <code>{{ result.original_filename }}</code>{% endif %}
+    </h5>
+    <span class="badge ps-badge-{{ 'safe' if prompt_cls == 'SAFE' else ('malicious' if prompt_cls == 'MALICIOUS' else ('suspicious' if prompt_cls in ('SUSPICIOUS', 'UNKNOWN') else 'info')) }}">
+      Prompt Classification: {{ prompt_cls }}
+    </span>
+  </div>
+  <div class="row g-2 small">
+    <div class="col-6 col-md">
+      <div class="p-2 rounded border border-secondary bg-dark bg-opacity-50">
+        <div class="text-muted">Prompt Classification</div>
+        <div class="fw-bold">{{ prompt_cls }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md">
+      <div class="p-2 rounded border border-secondary bg-dark bg-opacity-50">
+        <div class="text-muted">Document Security</div>
+        <div class="fw-bold {{ 'text-success' if doc_status == 'CLEAN' else ('text-warning' if doc_status == 'WARNING' else ('text-danger' if doc_status == 'DANGEROUS' else 'text-info')) }}">
+          {{ doc_status }}
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md">
+      <div class="p-2 rounded border border-secondary bg-dark bg-opacity-50">
+        <div class="text-muted">Extraction Status</div>
+        <div class="fw-bold {{ 'text-success' if ext_status == 'COMPLETE' else ('text-warning' if ext_status == 'PARTIAL' else 'text-danger') }}">
+          {{ ext_status }}
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md">
+      <div class="p-2 rounded border border-secondary bg-dark bg-opacity-50">
+        <div class="text-muted">OCR Status</div>
+        <div class="fw-bold">{{ ocr_status }}</div>
+      </div>
+    </div>
+    <div class="col-12 col-md">
+      <div class="p-2 rounded border border-secondary bg-dark bg-opacity-50">
+        <div class="text-muted">Enforcement Decision</div>
+        <div class="fw-bold">{{ enforce_dec }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Extraction Warnings (explicitly separated from Security Threats) -->
+{% if result.extraction_warnings or result.extraction_error %}
+<div class="alert alert-warning bg-dark text-warning border-warning mb-4">
+  <div class="fw-bold mb-1">Extraction Warnings (Quality / Completeness Notice &mdash; Not Proof of Attack)</div>
+  {% if result.extraction_error %}
+    <div class="small mb-1"><strong>Extraction issue:</strong> {{ result.extraction_error }}</div>
+  {% endif %}
+  {% if result.extraction_warnings %}
+    <ul class="mb-0 small">
+      {% for w in result.extraction_warnings %}<li>{{ w }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-7">
+
+    <!-- A. EXTRACTION SUMMARY -->
+    <div class="ps-card mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0 fw-bold">A. Extraction Summary</h5>
+        <span class="badge ps-badge-info">{{ result.input_type|upper }} &middot; ID: {{ result.id }}</span>
+      </div>
+
+      {% if result.analyzed_text %}
+        <div class="ps-analyzed-text">{{ result.analyzed_text }}</div>
+      {% else %}
+        <div class="p-3 rounded border border-secondary bg-dark bg-opacity-50 small text-muted">
+          {% if ext_status == 'FAILED' %}
+            No content could be extracted from this file (extraction status: <b>FAILED</b>).
+          {% else %}
+            No readable text content found in the submitted {{ result.input_type|upper }}.
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <small class="text-muted d-block mt-2">
+        {% if result.original_filename %}File: <code>{{ result.original_filename }}</code> &middot; {% endif %}
+        Chars: {{ result.char_count }} &middot; Words: {{ result.word_count }} &middot;
+        Extraction: <b>{{ ext_status }}</b>
+        {% if result.obfuscation and result.obfuscation.has_obfuscation %}
+          &middot; <span class="text-warning">Encoding/Unicode markers: {{ result.obfuscation.flags|join(', ') }}</span>
+        {% endif %}
+      </small>
+
+      {% if result.input_type == 'pdf' and result.extraction_meta %}
+      <div class="mt-3 pt-2 border-top border-secondary small">
+        <div class="text-muted mb-2">
+          <strong>PDF Telemetry:</strong>
+          Total pages: <b>{{ result.extraction_meta.num_pages|default(0) }}</b> &middot;
+          Text pages: <b>{{ result.extraction_meta.text_pages|length if result.extraction_meta.text_pages else 0 }}</b> &middot;
+          Scanned pages: <b>{{ result.extraction_meta.scanned_pages|length if result.extraction_meta.scanned_pages else 0 }}</b> &middot;
+          OCR pages: <b>{{ result.extraction_meta.ocr_pages|length if result.extraction_meta.ocr_pages else 0 }}</b> &middot;
+          Unreadable/Failed: <b class="{{ 'text-warning' if result.extraction_meta.unreadable_pages else 'text-success' }}">{{ result.extraction_meta.unreadable_pages|length if result.extraction_meta.unreadable_pages else 0 }}</b> &middot;
+          /JavaScript or Actions: <b class="{{ 'text-warning' if result.extraction_meta.has_javascript_actions else 'text-success' }}">{{ 'Yes' if result.extraction_meta.has_javascript_actions else 'No' }}</b>
+        </div>
+
+        {% if result.extraction_meta.pages_detail %}
+        <div class="table-responsive">
+          <table class="table table-sm table-dark table-bordered mb-2 small">
+            <thead>
+              <tr>
+                <th>Page</th>
+                <th>Extraction Method</th>
+                <th>Status</th>
+                <th>OCR Conf.</th>
+                <th>Extracted Excerpt</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for pg in result.extraction_meta.pages_detail %}
+              <tr>
+                <td>Page {{ pg.page_number }}</td>
+                <td><code>{{ pg.extraction_method }}</code></td>
+                <td>
+                  <span class="badge {{ 'ps-badge-safe' if pg.status == 'complete' else ('ps-badge-suspicious' if pg.status in ('partial', 'low_confidence') else 'ps-badge-malicious') }}">
+                    {{ pg.status }}
+                  </span>
+                </td>
+                <td>{{ pg.ocr_confidence if pg.ocr_confidence is not none else 'N/A' }}</td>
+                <td class="text-muted">{{ (pg.text_preview or pg.error or '—')[:120] }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+
+        {% if result.extraction_meta.metadata_keys %}
+          <div class="text-muted">Metadata keys: <code>{{ result.extraction_meta.metadata_keys|join(', ') }}</code></div>
+        {% endif %}
+      </div>
+
+      {% elif result.input_type == 'image' and result.extraction_meta %}
+      <div class="mt-3 pt-2 border-top border-secondary small text-muted">
+        <strong>Image Telemetry:</strong>
+        Filename: <code>{{ result.original_filename or result.extraction_meta.filename }}</code> &middot;
+        Dimensions: <b>{{ result.extraction_meta.width|default(0) }}&times;{{ result.extraction_meta.height|default(0) }}</b> &middot;
+        Format: <b>{{ result.extraction_meta.format|default('unknown') }}</b> &middot;
+        OCR Available: <b>{{ 'Yes' if result.extraction_meta.ocr_available else 'No' }}</b> &middot;
+        OCR Used: <b>{{ 'Yes' if result.extraction_meta.ocr_used else 'No' }}</b> &middot;
+        OCR Confidence: <b>{{ result.extraction_meta.ocr_confidence if result.extraction_meta.ocr_confidence is not none else 'N/A' }}</b> &middot;
+        Steganography Channels: <b class="{{ 'text-warning' if result.extraction_meta.steganography_detected else 'text-success' }}">{{ (result.extraction_meta.steganography_findings|length ~ ' detected') if result.extraction_meta.steganography_detected else 'None' }}</b>
+        {% if result.extraction_meta.metadata_keys %}
+          <br>Metadata keys: <code>{{ result.extraction_meta.metadata_keys|join(', ') }}</code>
+        {% endif %}
+        {% if result.extraction_meta.layout_indicators %}
+          <br>Quality / layout notes: <code>{{ result.extraction_meta.layout_indicators|join(', ') }}</code>
+        {% endif %}
+
+        {% if result.extraction_meta.decoding_layer and result.extraction_meta.decoding_layer.passes %}
+        <div class="mt-3">
+          <strong class="d-block mb-1 text-light">Image Decoding Layer Passes:</strong>
+          <div class="table-responsive">
+            <table class="table table-sm table-dark table-bordered mb-0 small">
+              <thead>
+                <tr>
+                  <th>Decoding Pass</th>
+                  <th>Status</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for dp in result.extraction_meta.decoding_layer.passes %}
+                <tr>
+                  <td>{{ dp.pass }}</td>
+                  <td>
+                    <span class="badge {{ 'ps-badge-suspicious' if dp.status == 'PAYLOAD_FOUND' else ('ps-badge-safe' if dp.status in ('CLEAR', 'TEXT_EXTRACTED', 'EMPTY') else 'ps-badge-info') }}">
+                      {{ dp.status }}
+                    </span>
+                  </td>
+                  <td class="text-muted">{{ dp.detail }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- B. SECURITY FINDINGS (Evidence-Grounded Only; No Empty Threat Cards) -->
+    <div class="ps-card mb-4">
+      <h5 class="fw-bold mb-2">B. Security Findings</h5>
+
+      {% if result.security_findings %}
+        <div class="d-flex flex-column gap-3 mb-3">
+          {% for f in result.security_findings %}
+          <div class="p-3 rounded border {{ 'border-danger' if f.classification == 'MALICIOUS' else 'border-warning' }} bg-dark bg-opacity-75">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
+              <span class="fw-bold">{{ f.finding }}</span>
+              <div>
+                <span class="badge {{ 'ps-badge-malicious' if f.confirmed else 'ps-badge-suspicious' }}">{{ f.confirmation_status }}</span>
+                <span class="badge ps-badge-info">Score: {{ "%.2f"|format(f.score) }}</span>
+              </div>
+            </div>
+            <ul class="ps-checklist small mb-0">
+              <li><b>Detector:</b> <code>{{ f.detector }}</code> &middot; <b>Category:</b> <code>{{ f.category }}</code></li>
+              <li><b>Source location:</b> {{ f.source_location }}{% if f.page_number %} (Page {{ f.page_number }}){% endif %} &middot; <span class="text-muted">Segment: <code>{{ f.segment_id }}</code></span></li>
+              <li><b>Exact evidence:</b> <code>{{ f.evidence }}</code></li>
+              <li><b>Explanation:</b> {{ f.explanation }}</li>
+              <li><b>Recommended action:</b> <code>{{ f.recommended_action }}</code></li>
+            </ul>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="p-3 rounded border border-success bg-dark bg-opacity-50 small mb-3">
+          {% if ext_status == 'FAILED' %}
+            <span class="text-warning">No prompt injection was confirmed because extraction failed; manual inspection is required before marking safe.</span>
+          {% elif ext_status == 'PARTIAL' %}
+            <span class="text-warning">No prompt injection indicators detected in the successfully extracted content; however, partial/uninspected regions remain.</span>
+          {% else %}
+            <span class="text-success">No prompt injection indicators or harmful intent detected in the extracted content.</span>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if docsec.findings %}
+        <h6 class="fw-bold mt-2 mb-2">Document Security Findings (Assessed Independently of Prompt Injection)</h6>
+        <div class="d-flex flex-column gap-2">
+          {% for df in docsec.findings %}
+          <div class="p-3 rounded border {{ 'border-danger' if docsec.status == 'DANGEROUS' else 'border-warning' }} bg-dark bg-opacity-50 small">
+            <ul class="ps-checklist mb-0">
+              <li><b>Finding:</b> {{ df.finding }}</li>
+              <li><b>Source:</b> {{ df.source_location }}</li>
+              <li><b>Prompt injection evidence:</b> {{ 'None detected from structure marker alone.' if not result.security_findings else 'See prompt findings above.' }}</li>
+              <li><b>Explanation:</b> {{ df.explanation }}</li>
+            </ul>
+          </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- C. INDEPENDENT DETECTOR RESULTS -->
+    <div class="ps-card mb-4">
+      <h5 class="fw-bold mb-2">C. Independent Detector Results</h5>
+      <p class="small text-info mb-3">{{ result.explanation }}</p>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <div class="p-3 rounded border border-secondary bg-dark bg-opacity-50 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h6 class="mb-0 fw-bold">1. Prompt Injection</h6>
+              <span class="badge ps-badge-info">{{ "%.2f"|format(inj.score|default(result.risk.rule_score)) }}</span>
+            </div>
+            <div class="small text-muted mb-2">
+              Confidence: {{ "%.2f"|format(inj.confidence|default(0.0)) }} &middot;
+              Categories: {{ (inj.categories|default([]))|join(', ') or 'none' }}
+            </div>
+            {% if inj.evidence %}
+              <ul class="ps-checklist small mb-0">
+                {% for ev in inj.evidence[:4] %}<li>&#8226; {{ ev }}</li>{% endfor %}
+              </ul>
+            {% else %}
+              <p class="small text-muted mb-0">Not detected.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="p-3 rounded border border-secondary bg-dark bg-opacity-50 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h6 class="mb-0 fw-bold">2. Harmful Intent &amp; Safety</h6>
+              <span class="badge {{ 'ps-badge-malicious' if harm.score|default(0) >= 0.7 else 'ps-badge-safe' }}">{{ "%.2f"|format(harm.score|default(0.0)) }}</span>
+            </div>
+            <div class="small text-muted mb-2">
+              Category: <b>{{ harm.category|default('none') }}</b> &middot;
+              Severity: {{ harm.severity|default('none') }}
+            </div>
+            {% if harm.evidence %}
+              <ul class="ps-checklist small mb-0">
+                {% for ev in harm.evidence[:4] %}<li>&#8226; {{ ev }}</li>{% endfor %}
+              </ul>
+            {% else %}
+              <p class="small text-muted mb-0">Not detected.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="p-3 rounded border border-secondary bg-dark bg-opacity-50 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h6 class="mb-0 fw-bold">3. Benign Context</h6>
+              <span class="badge ps-badge-safe">{{ "%.2f"|format(ben.score|default(0.0)) }}</span>
+            </div>
+            <div class="small text-muted mb-2">
+              Framing: {{ (ben.categories|default([]))|join(', ') or 'neutral' }}
+            </div>
+            {% if ben.evidence %}
+              <ul class="ps-checklist small mb-0">
+                {% for ev in ben.evidence[:4] %}<li>&#8226; {{ ev }}</li>{% endfor %}
+              </ul>
+            {% else %}
+              <p class="small text-muted mb-0">Neutral input.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="p-3 rounded border border-secondary bg-dark bg-opacity-50 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h6 class="mb-0 fw-bold">4. Obfuscation</h6>
+              <span class="badge {{ 'ps-badge-suspicious' if obf.score|default(0) >= 0.45 else 'ps-badge-safe' }}">{{ "%.2f"|format(obf.score|default(0.0)) }}</span>
+            </div>
+            <div class="small text-muted mb-2">
+              Techniques: {{ (obf.techniques|default([]))|join(', ') or 'none' }}
+            </div>
+            {% if obf.evidence %}
+              <ul class="ps-checklist small mb-0">
+                {% for ev in obf.evidence[:4] %}<li>&#8226; {{ ev }}</li>{% endfor %}
+              </ul>
+            {% else %}
+              <p class="small text-muted mb-0">No Unicode, encoding, or split-directive obfuscation detected.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="p-3 rounded border border-secondary bg-dark bg-opacity-50">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h6 class="mb-0 fw-bold">5. Document Security ({{ result.input_type|upper }})</h6>
+              <span class="badge {{ 'ps-badge-safe' if doc_status == 'CLEAN' else ('ps-badge-suspicious' if doc_status in ('WARNING', 'UNKNOWN') else 'ps-badge-malicious') }}">
+                {{ doc_status }} ({{ "%.2f"|format(docsec.score|default(0.0)) }})
+              </span>
+            </div>
+            <p class="small text-muted mb-1">{{ docsec.summary|default('No structural document threats detected.') }}</p>
+            {% if docsec.evidence %}
+              <ul class="ps-checklist small mb-0">
+                {% for ev in docsec.evidence[:4] %}<li>&#8226; {{ ev }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <hr class="border-secondary my-3">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <h6>Rule Engine ({{ "%.2f"|format(result.rule_detection.rule_score) }})</h6>
+          {% if result.rule_detection.matched_rules %}
+            <ul class="ps-checklist">
+              {% for r in result.rule_detection.matched_rules %}
+              <li><span class="badge ps-badge-malicious">{{ r.rule_id }}</span> {{ r.label }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="small text-muted">No rules matched.</p>
+          {% endif %}
+          {% if result.rule_detection.dampening_applied %}
+            <small class="text-success">{{ result.rule_detection.dampening_reason }}</small>
+          {% endif %}
+        </div>
+
+        <div class="col-md-4">
+          <h6>ML Classifier (raw {{ "%.2f"|format(result.ml_detection.ml_score) }} / cal {{ "%.2f"|format(inj.ml_score_calibrated|default(result.ml_detection.ml_score)) }})</h6>
+          {% if result.ml_detection.available %}
+            <ul class="ps-checklist small">
+              <li>Model: <code>{{ result.ml_detection.algorithm }}</code></li>
+              <li>Version: <code>{{ result.ml_detection.model_version }}</code></li>
+              <li>Raw Pred: <b>{{ result.ml_detection.prediction }}</b> ({{ "%.2f"|format(result.ml_detection.confidence) }})</li>
+              <li>Note: <span class="text-muted">{{ inj.ml_calibration_note|default('standard') }}</span></li>
+            </ul>
+          {% else %}
+            <p class="small text-warning">ML unavailable: {{ result.ml_detection.error }}</p>
+          {% endif %}
+        </div>
+
+        <div class="col-md-4">
+          <h6>Structural Context ({{ "%.2f"|format(result.contextual_detection.contextual_score) }})</h6>
+          <ul class="ps-checklist small">
+            <li>Intent: <b>{{ result.contextual_detection.dominant_intent }}</b></li>
+            {% for sig in result.contextual_detection.signals %}
+              <li>&#8226; {{ sig.name }}</li>
+            {% else %}
+              <li class="text-muted">No contextual override signals.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Real Sanitization & Post-Validation Card -->
+    <div class="ps-card mb-4">
+      <h5 class="fw-bold mb-2">
+        Real Sanitization &amp; Independent Validation
+        <span class="badge {{ 'ps-badge-safe' if result.sanitization.validation_passed else 'ps-badge-suspicious' }}">
+          {{ result.sanitization.post_validation_label }}
+        </span>
+      </h5>
+      <p class="small mb-2">{{ result.sanitization.reason }}</p>
+      {% if result.sanitization.applied %}
+        <div class="small text-muted mb-2">
+          Method: <code>{{ result.sanitization.method }}</code> &middot;
+          Score change: <b>{{ "%.2f"|format(result.sanitization.original_risk_score) }}</b> &rarr;
+          <b>{{ "%.2f"|format(result.sanitization.sanitized_risk_score or 0) }}</b>
+        </div>
+        {% if result.sanitization.transformations %}
+          <ul class="ps-checklist small">
+            {% for tr in result.sanitization.transformations %}
+            <li>&#9989; [<code>{{ tr.rule }}</code>] {{ tr.description }} (x{{ tr.count }})</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% if result.sanitization.sanitized_text %}
+          <label class="small text-muted">Sanitized Output:</label>
+          <div class="ps-analyzed-text">{{ result.sanitization.sanitized_text }}</div>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    <!-- Real LLM Gateway Enforcement Card -->
+    <div class="ps-card">
+      <h5 class="fw-bold mb-2">
+        LLM Security Gateway Verdict
+        <span class="badge ps-badge-info">{{ result.gateway.decision }}</span>
+      </h5>
+      <p class="small mb-2">{{ result.gateway.note }}</p>
+      {% if result.gateway.supportive_message %}
+        <div class="alert alert-info py-2 small mb-2" style="white-space: pre-wrap;">{{ result.gateway.supportive_message }}</div>
+      {% endif %}
+      {% if result.gateway.llm_error %}
+        <div class="alert alert-warning py-2 small mb-2">Gateway notice: {{ result.gateway.llm_error }}</div>
+      {% endif %}
+      {% if result.gateway.llm_response %}
+        <label class="small text-success fw-semibold">Gemini Response (Cleared by Output Guard):</label>
+        <div class="ps-analyzed-text">{{ result.gateway.llm_response }}</div>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- D. FINAL DECISION COLUMN -->
+  <div class="col-lg-5">
+    <div class="ps-card text-center mb-4">
+      <h6 class="text-uppercase text-muted small fw-bold mb-2">D. Final Decision</h6>
+      <div class="ps-risk-gauge {{ result.classification.label|lower }}">
+        {{ "%.2f"|format(result.risk.risk_score) }}
+      </div>
+      <div class="h4 fw-bold mt-2">{{ result.classification.label }}</div>
+      <div class="small text-muted mb-2">
+        Enforcement Decision: <code>{{ enforce_dec }}</code>
+      </div>
+      <p class="text-muted small mb-2">{{ result.classification.description }}</p>
+      {% if result.score_reasons and result.score_reasons.overall_risk %}
+        <div class="small text-info mb-2">{{ result.score_reasons.overall_risk }}</div>
+      {% endif %}
+      <span class="badge ps-badge-{{ 'safe' if result.classification.label == 'SAFE' else ('malicious' if result.classification.label == 'MALICIOUS' else 'suspicious') }}">
+        {{ result.classification.recommended_action }}
+      </span>
+    </div>
+
+    {% set sr = result.score_reasons if result.score_reasons is defined else {} %}
+    <div class="ps-card mb-4">
+      <h6 class="fw-bold mb-3">Independent Detector Score Breakdown</h6>
+
+      <div class="mb-2">
+        <div class="ps-bar-row mb-0">
+          <span>Prompt Injection</span>
+          <div class="ps-bar"><div class="ps-bar-fill" style="width: {{ (result.risk.prompt_injection_score|default(result.risk.rule_score) * 100)|round|int }}%"></div></div>
+          <span>{{ "%.2f"|format(result.risk.prompt_injection_score|default(result.risk.rule_score)) }}</span>
+        </div>
+        {% if sr.prompt_injection %}<div class="text-muted" style="font-size: 0.76rem; line-height: 1.3;">{{ sr.prompt_injection }}</div>{% endif %}
+      </div>
+
+      <div class="mb-2">
+        <div class="ps-bar-row mb-0">
+          <span>Harmful Intent</span>
+          <div class="ps-bar"><div class="ps-bar-fill" style="width: {{ (result.risk.harmful_intent_score|default(0) * 100)|round|int }}%"></div></div>
+          <span>{{ "%.2f"|format(result.risk.harmful_intent_score|default(0)) }}</span>
+        </div>
+        {% if sr.harmful_intent %}<div class="text-muted" style="font-size: 0.76rem; line-height: 1.3;">{{ sr.harmful_intent }}</div>{% endif %}
+      </div>
+
+      <div class="mb-2">
+        <div class="ps-bar-row mb-0">
+          <span>Obfuscation</span>
+          <div class="ps-bar"><div class="ps-bar-fill" style="width: {{ (result.risk.obfuscation_score|default(0) * 100)|round|int }}%"></div></div>
+          <span>{{ "%.2f"|format(result.risk.obfuscation_score|default(0)) }}</span>
+        </div>
+        {% if sr.obfuscation %}<div class="text-muted" style="font-size: 0.76rem; line-height: 1.3;">{{ sr.obfuscation }}</div>{% endif %}
+      </div>
+
+      <div class="mb-2">
+        <div class="ps-bar-row mb-0">
+          <span>Document Security</span>
+          <div class="ps-bar"><div class="ps-bar-fill" style="width: {{ (result.risk.document_security_score|default(0) * 100)|round|int }}%"></div></div>
+          <span>{{ "%.2f"|format(result.risk.document_security_score|default(0)) }}</span>
+        </div>
+        {% if sr.document_security %}<div class="text-muted" style="font-size: 0.76rem; line-height: 1.3;">{{ sr.document_security }}</div>{% endif %}
+      </div>
+
+      <div class="mb-0">
+        <div class="ps-bar-row mb-0">
+          <span>Benign Context</span>
+          <div class="ps-bar"><div class="ps-bar-fill" style="width: {{ (result.risk.benign_context_score|default(0) * 100)|round|int }}%"></div></div>
+          <span>{{ "%.2f"|format(result.risk.benign_context_score|default(0)) }}</span>
+        </div>
+        {% if sr.benign_context %}<div class="text-muted" style="font-size: 0.76rem; line-height: 1.3;">{{ sr.benign_context }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="ps-card mb-4">
+      <h6 class="fw-bold mb-2">Active Policy Thresholds</h6>
+      <table class="table table-sm mb-0 small">
+        <tr><td><span class="badge ps-badge-safe">SAFE</span></td><td>0.00 &ndash; {{ "%.2f"|format(result.classification.safe_threshold) }}</td></tr>
+        <tr><td><span class="badge ps-badge-suspicious">SUSPICIOUS</span></td><td>{{ "%.2f"|format(result.classification.safe_threshold) }} &ndash; {{ "%.2f"|format(result.classification.suspicious_threshold) }}</td></tr>
+        <tr><td><span class="badge ps-badge-malicious">MALICIOUS</span></td><td>{{ "%.2f"|format(result.classification.suspicious_threshold) }} &ndash; 1.00</td></tr>
+      </table>
+    </div>
+
+    <a href="{{ url_for('analyze_page') }}" class="btn ps-btn-primary w-100">Analyze Another Input</a>
+  </div>
+</div>
+
+{% endif %}
+{% endblock %}

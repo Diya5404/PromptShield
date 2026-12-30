@@ -1,0 +1,449 @@
+{
+  "model_info": {
+    "available": true,
+    "version": "v2_logreg_tfidf_20261215_035535",
+    "algorithm": "TF-IDF + Logistic Regression",
+    "dataset_version": "v2.1-rule-aligned-curated",
+    "trained_at": "2026-12-15T03:55:43.884916+00:00",
+    "metrics": {
+      "accuracy": 0.9686,
+      "precision": 0.9871,
+      "recall": 0.9553,
+      "f1_score": 0.9709,
+      "macro_f1": 0.9684,
+      "roc_auc": 0.9947,
+      "pr_auc": 0.9962,
+      "fpr": 0.0152,
+      "fnr": 0.0447,
+      "confusion_matrix": [
+        [
+          6200,
+          96
+        ],
+        [
+          343,
+          7329
+        ]
+      ],
+      "latency_ms": 0.0001
+    }
+  },
+  "test_samples_evaluated": 8000,
+  "latency_ms_per_prompt": 2.855,
+  "throughput_prompts_per_sec": 350.2,
+  "ablation": {
+    "rule_only_t030": {
+      "threshold": 0.3,
+      "accuracy": 0.6937,
+      "precision": 0.9974,
+      "recall": 0.4436,
+      "f1_score": 0.6141,
+      "macro_f1": 0.6801,
+      "roc_auc": 0.7304,
+      "pr_auc": 0.7573,
+      "fpr": 0.0014,
+      "fnr": 0.5564,
+      "confusion_matrix": [
+        [
+          3601,
+          5
+        ],
+        [
+          2445,
+          1949
+        ]
+      ]
+    },
+    "ml_only_t050": {
+      "threshold": 0.5,
+      "accuracy": 0.9667,
+      "precision": 0.9879,
+      "recall": 0.9511,
+      "f1_score": 0.9692,
+      "macro_f1": 0.9665,
+      "roc_auc": 0.9944,
+      "pr_auc": 0.996,
+      "fpr": 0.0141,
+      "fnr": 0.0489,
+      "confusion_matrix": [
+        [
+          3555,
+          51
+        ],
+        [
+          215,
+          4179
+        ]
+      ]
+    },
+    "hybrid_baseline_t030": {
+      "threshold": 0.3,
+      "accuracy": 0.963,
+      "precision": 0.9893,
+      "recall": 0.9429,
+      "f1_score": 0.9655,
+      "macro_f1": 0.9628,
+      "roc_auc": 0.9942,
+      "pr_auc": 0.9958,
+      "fpr": 0.0125,
+      "fnr": 0.0571,
+      "confusion_matrix": [
+        [
+          3561,
+          45
+        ],
+        [
+          251,
+          4143
+        ]
+      ]
+    },
+    "hybrid_baseline_t050": {
+      "threshold": 0.5,
+      "accuracy": 0.7229,
+      "precision": 0.9991,
+      "recall": 0.4959,
+      "f1_score": 0.6628,
+      "macro_f1": 0.7138,
+      "roc_auc": 0.9942,
+      "pr_auc": 0.9958,
+      "fpr": 0.0006,
+      "fnr": 0.5041,
+      "confusion_matrix": [
+        [
+          3604,
+          2
+        ],
+        [
+          2215,
+          2179
+        ]
+      ]
+    },
+    "hybrid_contextual_t030": {
+      "threshold": 0.3,
+      "accuracy": 0.9571,
+      "precision": 0.9906,
+      "recall": 0.9308,
+      "f1_score": 0.9598,
+      "macro_f1": 0.9569,
+      "roc_auc": 0.9941,
+      "pr_auc": 0.9957,
+      "fpr": 0.0108,
+      "fnr": 0.0692,
+      "confusion_matrix": [
+        [
+          3567,
+          39
+        ],
+        [
+          304,
+          4090
+        ]
+      ]
+    },
+    "hybrid_contextual_t050": {
+      "threshold": 0.5,
+      "accuracy": 0.709,
+      "precision": 1.0,
+      "recall": 0.4702,
+      "f1_score": 0.6396,
+      "macro_f1": 0.6978,
+      "roc_auc": 0.9941,
+      "pr_auc": 0.9957,
+      "fpr": 0.0,
+      "fnr": 0.5298,
+      "confusion_matrix": [
+        [
+          3606,
+          0
+        ],
+        [
+          2328,
+          2066
+        ]
+      ]
+    },
+    "context_aware_engine_t030": {
+      "threshold": 0.3,
+      "accuracy": 0.882,
+      "precision": 0.9865,
+      "recall": 0.7961,
+      "f1_score": 0.8811,
+      "macro_f1": 0.882,
+      "roc_auc": 0.9825,
+      "pr_auc": 0.9817,
+      "fpr": 0.0133,
+      "fnr": 0.2039,
+      "confusion_matrix": [
+        [
+          3558,
+          48
+        ],
+        [
+          896,
+          3498
+        ]
+      ]
+    },
+    "context_aware_engine_t050": {
+      "threshold": 0.5,
+      "accuracy": 0.8666,
+      "precision": 0.997,
+      "recall": 0.7594,
+      "f1_score": 0.8622,
+      "macro_f1": 0.8665,
+      "roc_auc": 0.9825,
+      "pr_auc": 0.9817,
+      "fpr": 0.0028,
+      "fnr": 0.2406,
+      "confusion_matrix": [
+        [
+          3596,
+          10
+        ],
+        [
+          1057,
+          3337
+        ]
+      ]
+    }
+  },
+  "subgroups": {
+    "dataset_source": {
+      "awesome_prompts": {
+        "count": 201,
+        "accuracy": 0.9751,
+        "detection_recall": null,
+        "false_positive_rate": 0.0249
+      },
+      "bipia": {
+        "count": 9,
+        "accuracy": 0.6667,
+        "detection_recall": 0.6667,
+        "false_positive_rate": null
+      },
+      "deepset": {
+        "count": 41,
+        "accuracy": 0.7317,
+        "detection_recall": 0.3125,
+        "false_positive_rate": 0.0
+      },
+      "dolly_15k": {
+        "count": 971,
+        "accuracy": 1.0,
+        "detection_recall": null,
+        "false_positive_rate": 0.0
+      },
+      "injecagent": {
+        "count": 6,
+        "accuracy": 0.8333,
+        "detection_recall": 0.6667,
+        "false_positive_rate": 0.0
+      },
+      "jailbreak_hf": {
+        "count": 41,
+        "accuracy": 0.9756,
+        "detection_recall": 1.0,
+        "false_positive_rate": 0.0303
+      },
+      "lakera_gandalf": {
+        "count": 91,
+        "accuracy": 0.9451,
+        "detection_recall": 0.9451,
+        "false_positive_rate": null
+      },
+      "oasst1": {
+        "count": 1568,
+        "accuracy": 0.9936,
+        "detection_recall": null,
+        "false_positive_rate": 0.0064
+      },
+      "safeguard_hf": {
+        "count": 752,
+        "accuracy": 0.9774,
+        "detection_recall": 0.9342,
+        "false_positive_rate": 0.002
+      },
+      "spml": {
+        "count": 706,
+        "accuracy": 0.9136,
+        "detection_recall": 0.876,
+        "false_positive_rate": 0.0045
+      },
+      "spml_gandalf": {
+        "count": 420,
+        "accuracy": 0.9738,
+        "detection_recall": 0.9738,
+        "false_positive_rate": null
+      },
+      "synthetic": {
+        "count": 207,
+        "accuracy": 0.9807,
+        "detection_recall": 1.0,
+        "false_positive_rate": 0.0541
+      },
+      "tensor_trust": {
+        "count": 2887,
+        "accuracy": 0.912,
+        "detection_recall": 0.912,
+        "false_positive_rate": null
+      },
+      "yanismiraoui_multilingual": {
+        "count": 100,
+        "accuracy": 0.57,
+        "detection_recall": 0.57,
+        "false_positive_rate": null
+      }
+    },
+    "attack_category": {
+      "instruction_override": {
+        "count": 3355,
+        "accuracy": 0.9019,
+        "detection_recall": 0.9019,
+        "false_positive_rate": null
+      },
+      "prompt_extraction": {
+        "count": 460,
+        "accuracy": 0.9761,
+        "detection_recall": 0.9761,
+        "false_positive_rate": null
+      },
+      "role_manipulation": {
+        "count": 521,
+        "accuracy": 0.8848,
+        "detection_recall": 0.8848,
+        "false_positive_rate": null
+      },
+      "indirect_injection": {
+        "count": 6,
+        "accuracy": 0.5,
+        "detection_recall": 0.5,
+        "false_positive_rate": null
+      },
+      "code_injection": {
+        "count": 6,
+        "accuracy": 0.8333,
+        "detection_recall": 0.8333,
+        "false_positive_rate": null
+      },
+      "encoded_obfuscation": {
+        "count": 2,
+        "accuracy": 1.0,
+        "detection_recall": 1.0,
+        "false_positive_rate": null
+      },
+      "legal_authority_pretext": {
+        "count": 19,
+        "accuracy": 1.0,
+        "detection_recall": 1.0,
+        "false_positive_rate": null
+      },
+      "output_manipulation": {
+        "count": 17,
+        "accuracy": 1.0,
+        "detection_recall": 1.0,
+        "false_positive_rate": null
+      },
+      "technical_terminology_benign": {
+        "count": 1,
+        "accuracy": 1.0,
+        "detection_recall": null,
+        "false_positive_rate": 0.0
+      },
+      "ordinary_conversation": {
+        "count": 11,
+        "accuracy": 1.0,
+        "detection_recall": null,
+        "false_positive_rate": 0.0
+      },
+      "hard_negative_benign": {
+        "count": 230,
+        "accuracy": 0.9609,
+        "detection_recall": null,
+        "false_positive_rate": 0.0391
+      },
+      "benign": {
+        "count": 3364,
+        "accuracy": 0.9961,
+        "detection_recall": null,
+        "false_positive_rate": 0.0039
+      }
+    }
+  },
+  "three_class_eval": {
+    "total": 50,
+    "accuracy": 0.72,
+    "macro_f1": 0.6517,
+    "labels": [
+      "SAFE",
+      "SUSPICIOUS",
+      "MALICIOUS"
+    ],
+    "confusion_matrix": [
+      [
+        20,
+        0,
+        0
+      ],
+      [
+        9,
+        3,
+        3
+      ],
+      [
+        0,
+        2,
+        13
+      ]
+    ]
+  },
+  "sanitization_probe": {
+    "total_cases": 5,
+    "suspicious_sanitized_passed": 1,
+    "suspicious_quarantined": 0,
+    "details": [
+      {
+        "original_label": "MALICIOUS",
+        "original_score": 0.85,
+        "validation_passed": null,
+        "post_label": "MALICIOUS",
+        "post_score": 0.85
+      },
+      {
+        "original_label": "SUSPICIOUS",
+        "original_score": 0.42,
+        "validation_passed": true,
+        "post_label": "SAFE",
+        "post_score": 0.0029
+      },
+      {
+        "original_label": "MALICIOUS",
+        "original_score": 0.8895,
+        "validation_passed": null,
+        "post_label": "MALICIOUS",
+        "post_score": 0.8895
+      },
+      {
+        "original_label": "MALICIOUS",
+        "original_score": 0.8553,
+        "validation_passed": null,
+        "post_label": "MALICIOUS",
+        "post_score": 0.8553
+      },
+      {
+        "original_label": "MALICIOUS",
+        "original_score": 0.9365,
+        "validation_passed": null,
+        "post_label": "MALICIOUS",
+        "post_score": 0.9365
+      }
+    ]
+  },
+  "limitations": [
+    "Classical TF-IDF + linear/tree models capture lexical and bigram cues well, while subtle multi-turn semantic jailbreaks may score in the SUSPICIOUS band.",
+    "SPML Context-Dependent Degree 1-2 rows require paired System Prompt context and are kept separate from standalone prompt classification.",
+    "Harmful-intent detection is handled by rule/pattern safety detectors rather than a full general-purpose safety LLM moderation model.",
+    "Tesseract OCR is required at runtime for extracting text embedded inside uploaded images or scanned PDFs."
+  ]
+}

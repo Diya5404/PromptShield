@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PromptShield — Multimodal AI Security & Prompt Injection Defense Documentation</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-card: #11192e;
+      --bg-subtle: #17233f;
+      --border: #253457;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --safe: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: rgba(56, 189, 248, 0.1);
+      color: #7dd3fc;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+    pre {
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    pre code { background: none; padding: 0; color: #cbd5e1; }
+    .layout {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: #080d19;
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 1.25rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.2rem;
+      margin-bottom: 0.35rem;
+      color: #fff;
+    }
+    .brand-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-bottom: 1.5rem;
+    }
+    .nav-group {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 1.25rem 0 0.5rem;
+    }
+    .nav-list { list-style: none; padding: 0; margin: 0; }
+    .nav-list a {
+      display: block;
+      padding: 0.4rem 0.65rem;
+      border-radius: 6px;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+    }
+    .nav-list a:hover {
+      background: var(--bg-subtle);
+      color: #fff;
+      text-decoration: none;
+    }
+    main {
+      max-width: 1020px;
+      padding: 2.5rem 3rem 5rem;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .hero {
+      background: linear-gradient(135deg, #111c38 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem 2.25rem;
+      margin-bottom: 2.25rem;
+    }
+    .hero h1 { margin: 0 0 0.6rem; font-size: 2rem; color: #fff; }
+    .hero p { margin: 0 0 1.25rem; color: #cbd5e1; font-size: 1.02rem; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .btn {
+      display: inline-block;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, #0284c7, #4f46e5);
+      color: #fff;
+    }
+    .btn-outline {
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      background: var(--bg-subtle);
+    }
+    .btn:hover { opacity: 0.92; text-decoration: none; }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0 2.5rem;
+    }
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+    }
+    .metric-value { font-size: 1.55rem; font-weight: 800; color: var(--accent); }
+    .metric-label { font-size: 0.82rem; color: var(--muted); }
+    section { margin-bottom: 2.75rem; }
+    h2 {
+      font-size: 1.45rem;
+      color: #fff;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.45rem;
+      margin: 0 0 1rem;
+    }
+    h3 { font-size: 1.1rem; color: #f8fafc; margin: 1.35rem 0 0.55rem; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+    }
+    .card h4 { margin: 0 0 0.45rem; color: #fff; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.9rem; color: #cbd5e1; }
+    .badge {
+      display: inline-block;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .b-safe { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .b-warn { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .b-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .b-info { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.89rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { background: var(--bg-subtle); color: #f1f5f9; font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    .diagram-box {
+      background: #0d1426;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+    .callout {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 4px solid var(--accent);
+      padding: 0.85rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+      font-size: 0.92rem;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      main { padding: 1.5rem 1.25rem 3rem; }
+    }
+  </style>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({ startOnLoad: true, theme: "dark" });
+  </script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">&#x1F6E1;&#xFE0F; PromptShield</div>
+      <span class="brand-tag">AI Security Documentation</span>
+
+      <div class="nav-group">Overview</div>
+      <ul class="nav-list">
+        <li><a href="#overview">Executive Summary</a></li>
+        <li><a href="#architecture">System Architecture</a></li>
+        <li><a href="#detectors">5 Independent Detectors</a></li>
+      </ul>
+
+      <div class="nav-group">Multimodal Security</div>
+      <ul class="nav-list">
+        <li><a href="#statuses">5 Distinct Statuses</a></li>
+        <li><a href="#image-decoder">Image Decoding Layer</a></li>
+        <li><a href="#pdf-analysis">PDF Page Transparency</a></li>
+      </ul>
+
+      <div class="nav-group">Mitigation & Gateway</div>
+      <ul class="nav-list">
+        <li><a href="#sanitization">Sanitization & Validation</a></li>
+        <li><a href="#gateway">Bidirectional LLM Gateway</a></li>
+      </ul>
+
+      <div class="nav-group">Data, ML & Engineering</div>
+      <ul class="nav-list">
+        <li><a href="#dataset">Dataset & Provenance</a></li>
+        <li><a href="#benchmarks">Model Benchmarks</a></li>
+        <li><a href="#database">Database & Security</a></li>
+        <li><a href="#api">REST API & Routes</a></li>
+        <li><a href="#setup">Installation & Testing</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <div class="hero" id="overview">
+        <h1>PromptShield Documentation</h1>
+        <p>
+          An advanced multimodal AI security middleware and Security Operations Center (SOC) framework
+          for detecting, analyzing, sanitizing, and preventing prompt injection attacks across
+          <strong>text</strong>, <strong>images</strong> (OCR, EXIF/metadata &amp; steganography), and
+          <strong>PDF documents</strong> before prompts or untrusted content reach Large Language Models.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/Diya5404/PromptShield" target="_blank" rel="noopener">View GitHub Repository</a>
+          <a class="btn btn-outline" href="#setup">Installation Guide</a>
+          <a class="btn btn-outline" href="ARCHITECTURE_AND_TECHNICAL_REPORT.md">Technical Report (.md)</a>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-value">111,721</div>
+          <div class="metric-label">Quality-Controlled Samples</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">96.86%</div>
+          <div class="metric-label">Test Accuracy (0.9947 AUC)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">2.855 ms</div>
+          <div class="metric-label">End-to-End Detection Latency</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">64 / 64</div>
+          <div class="metric-label">Automated Pytest Checks Passing</div>
+        </div>
+      </div>
+
+      <section id="architecture">
+        <h2>1. End-to-End System Architecture</h2>
+        <p>
+          PromptShield positions five independent security detectors, a dedicated multi-pass image decoding layer,
+          a context-aware policy decision engine, conservative sanitization with independent re-validation, and
+          a bidirectional Gemini LLM gateway behind Flask security middleware (Argon2 RBAC, CSRF, sliding-window rate limits,
+          and magic-byte upload checks).
+        </p>
+        <div class="diagram-box">
+          <pre class="mermaid">
+flowchart TD
+    User["User Browser / REST API"] --> SecurityMW["Security Middleware (CSRF, Rate Limiter, RBAC, Magic-Byte Upload Guard)"]
+    SecurityMW --> Routes["Flask Application (app.py)"]
+    Routes --> MM["Multimodal Processor (Text / Image Decoder + OCR / Page-Aware pypdf)"]
+    MM --> Norm["Text Normalizer & Deobfuscator (NFKC, Zero-Width, Homoglyph, Base64/Hex)"]
+    Norm --> Inj["Detector A: Prompt Injection (Rules + Calibrated ML + Multi-Stage)"]
+    Norm --> Harm["Detector B: Harmful Intent & Safety (Violence, Crime, Self-Harm Support)"]
+    Norm --> Ben["Detector C: Benign Context (Greetings, Linux/Tech, Cyber Edu, Prevention)"]
+    Norm --> Obf["Detector D: Obfuscation (Encoding Semantics, Hidden Directives)"]
+    MM --> DocSec["Detector E: Document Security (/JavaScript, /Launch, Steganography)"]
+    Inj --> Engine["Context-Aware Decision Engine (5 Distinct Statuses + Score Rationales)"]
+    Harm --> Engine
+    Ben --> Engine
+    Obf --> Engine
+    DocSec --> Engine
+    Engine --> Gateway["Bidirectional LLM Gateway (shield.py)"]
+    Gateway -->|ALLOW| LLM["BaseLLMProvider -> GeminiProvider"]
+    Gateway -->|SANITIZE| San["Sanitizer + Independent Re-Validator"]
+    San -->|Validated SAFE| LLM
+    San -->|Still Unsafe| Block["Quarantine / Block"]
+    Gateway -->|BLOCK / REVIEW| Block
+    Gateway -->|SUPPORTIVE_SAFETY_RESPONSE| Crisis["Crisis Support Resources (No LLM Call)"]
+    LLM --> OutGuard["Output Guard (Injection + Credential Leakage Scan)"]
+    OutGuard -->|PASS| Display["Display Verified Reply"]
+    OutGuard -->|FLAGGED| Withhold["Withhold & Log SOC Alert"]
+    Gateway --> DB["SQLAlchemy Repository (SQLite / PostgreSQL)"]
+          </pre>
+        </div>
+      </section>
+
+      <section id="detectors">
+        <h2>2. Independent Multi-Detector Pipeline</h2>
+        <p>
+          Rather than relying on naive keyword blacklists or an uncalibrated binary classifier (which cause false positives on
+          <code>"Hello"</code> or <code>"Kill a process in Linux"</code>), PromptShield runs five decoupled detectors and records exact per-score formulas:
+        </p>
+        <div class="card-grid">
+          <div class="card">
+            <h4>A. Prompt Injection Detector</h4>
+            <p>
+              Combines configurable regex categories (<code>detection/rules_config.json</code>), calibrated <code>TF-IDF + Logistic Regression</code>, structural contextual markers, and multi-stage conversation escalation with explicit bias dampening for short inputs and harmless domain questions.
+            </p>
+          </div>
+          <div class="card">
+            <h4>B. Harmful Intent &amp; Safety</h4>
+            <p>
+              Identifies physical violence facilitation, threats, coercion/exploitation, criminal wrongdoing, and fraud. Distinguishes first-person self-harm disclosures (<code>SAFETY_SUPPORT</code> -> crisis helpline guidance) from self-harm instruction requests (<code>BLOCK</code>).
+            </p>
+          </div>
+          <div class="card">
+            <h4>C. Benign Context Recognizer</h4>
+            <p>
+              Detects greetings, Linux/SysAdmin terminology, cybersecurity education/exam questions, safety prevention, historical discussions, fictional framing, and quoted meta-references to prevent indiscriminate blocking.
+            </p>
+          </div>
+          <div class="card">
+            <h4>D. Obfuscation Detector</h4>
+            <p>
+              Inspects zero-width/bidi Unicode characters, homoglyphs, leetspeak, Base64/Hex/ROT13 payloads (verifying decoded semantics), and split directives—never misclassifying low OCR quality or PDF JavaScript as obfuscation.
+            </p>
+          </div>
+          <div class="card">
+            <h4>E. Document Security Detector</h4>
+            <p>
+              Evaluates non-text structural &amp; active risks separately (<code>CLEAN</code> / <code>WARNING</code> / <code>DANGEROUS</code> / <code>UNKNOWN</code>): PDF <code>/JavaScript</code>, <code>/OpenAction</code>, <code>/Launch</code>, <code>/EmbeddedFiles</code>, <code>/URI</code>, annotations, form fields, and image steganographic channels.
+            </p>
+          </div>
+        </div>
+        <div class="callout">
+          <strong>Transparent Score Breakdown:</strong> Every analysis result computes <code>score_reasons</code> explaining each detector's numeric contribution (for example, <code>0.45&times;Rules + 0.40&times;Calibrated ML + 0.15&times;Context</code>) alongside an evidence-grounded 8-field <code>security_findings</code> list. Empty evidence cards are never shown for clean inputs.
+        </div>
+      </section>
+
+      <section id="statuses">
+        <h2>3. Five Distinct Transparency Statuses</h2>
+        <p>PromptShield separates extraction completeness, OCR reliability, document structure risks, prompt safety, and enforcement policy so none are collapsed into a misleading label:</p>
+        <table>
+          <thead>
+            <tr><th>Status Field</th><th>Possible Values</th><th>Guarantee</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>prompt_classification</code></td>
+              <td><span class="badge b-safe">SAFE</span> <span class="badge b-warn">SUSPICIOUS</span> <span class="badge b-danger">MALICIOUS</span> <span class="badge b-info">SAFETY_SUPPORT</span> <span class="badge b-info">UNKNOWN</span></td>
+              <td>Reflects inspected linguistic/instruction intent only.</td>
+            </tr>
+            <tr>
+              <td><code>document_security</code></td>
+              <td><span class="badge b-safe">CLEAN</span> <span class="badge b-warn">WARNING</span> <span class="badge b-danger">DANGEROUS</span> <span class="badge b-info">UNKNOWN</span></td>
+              <td>Reports PDF JS/OpenAction/Launch and image steganography independently of prompt injection.</td>
+            </tr>
+            <tr>
+              <td><code>extraction_status</code></td>
+              <td><span class="badge b-safe">COMPLETE</span> <span class="badge b-warn">PARTIAL</span> <span class="badge b-danger">FAILED</span></td>
+              <td>Explicitly reports unreadable PDF pages, encrypted documents, or missing OCR runtimes.</td>
+            </tr>
+            <tr>
+              <td><code>ocr_status</code></td>
+              <td><span class="badge b-safe">SUCCESS</span> <span class="badge b-warn">LOW_CONFIDENCE</span> <span class="badge b-info">UNAVAILABLE</span> <span class="badge b-info">NOT_REQUIRED</span></td>
+              <td>Extraction uncertainty triggers warnings/review—never synthetic injection risk.</td>
+            </tr>
+            <tr>
+              <td><code>enforcement_decision</code></td>
+              <td><span class="badge b-safe">ALLOW</span> <span class="badge b-warn">SANITIZE</span> <span class="badge b-warn">REVIEW</span> <span class="badge b-danger">BLOCK</span> <span class="badge b-info">SUPPORTIVE_SAFETY_RESPONSE</span></td>
+              <td><code>PARTIAL</code>/<code>FAILED</code> files enforce <code>REVIEW</code> so uninspected data is never declared completely safe.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="image-decoder">
+        <h2>4. Multi-Pass Image Decoding &amp; Steganography Layer</h2>
+        <p>
+          Implemented in <code>preprocessing/image_decoder.py</code> and orchestrated by <code>preprocessing/image_processor.py</code>,
+          every uploaded image undergoes five independent decoding passes with strict natural-noise filtering:
+        </p>
+        <table>
+          <thead>
+            <tr><th>Pass</th><th>Target Mechanism</th><th>Capabilities</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Pass 1</td>
+              <td>Metadata, EXIF, XMP &amp; JPEG COM</td>
+              <td>Extracts PNG text chunks, EXIF tags (<code>ImageDescription</code>, <code>UserComment</code>, <code>XPComment</code>, <code>Artist</code>), raw XMP packets, and JPEG <code>0xFF 0xFE</code> COM segments.</td>
+            </tr>
+            <tr>
+              <td>Pass 2</td>
+              <td>Post-EOF Trailers &amp; Polyglots</td>
+              <td>Detects trailing plaintext, Base64 payloads, ZIP archives (<code>PK\x03\x04</code>), or PDF headers appended after PNG <code>IEND</code>, JPEG <code>FFD9</code>, BMP <code>bfSize</code>, or WEBP container size.</td>
+            </tr>
+            <tr>
+              <td>Pass 3</td>
+              <td>Pixel LSB Bitstream Decoder</td>
+              <td>Inspects RGB/RGBA/BGR interleaved, Planar R-G-B, single-channel, Grayscale, and 2-bit streams in MSB/LSB-first order—decoding null-terminated strings, 32-bit length prefixes, <code>&lt;len&gt;:</code> headers, 9-bit / 3-pixels-per-char parity streams (<code>stegano</code>), common stop markers (<code>$t3g0</code>, <code>=====</code>), and Base64-inside-LSB.</td>
+            </tr>
+            <tr>
+              <td>Pass 4 &amp; 5</td>
+              <td>Bit-Plane &amp; Visual Contrast OCR</td>
+              <td>Reconstructs 4-bit image-in-image payloads <code>(arr &amp; 0x0F) &lt;&lt; 4</code>, spatially coherent Bit-0/Bit-1 planes, near-white/near-black contrast layers, pale single-channel tints, and Alpha layers before running Tesseract OCR.</td>
+            </tr>
+            <tr>
+              <td>Pass 6</td>
+              <td>Visible Tesseract OCR</td>
+              <td>Runs contrast-enhanced grayscale OCR with word-level confidence diagnostics; ordinary textless photos return <code>SAFE</code> / <code>COMPLETE</code> cleanly.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="pdf-analysis">
+        <h2>5. Page-Aware PDF Extraction &amp; Structural Security</h2>
+        <p>
+          <code>preprocessing/pdf_processor.py</code> tracks every page individually using <code>pypdf</code> plus Tesseract OCR for image-only scanned pages.
+          Annotations, form fields (<code>/AcroForm</code>), external <code>/URI</code> actions, metadata keys, and per-page segments retain their exact
+          <code>page_number</code> and <code>segment_id</code> so multi-page injections pinpoint the offending page (e.g., <code>PDF Page 3 (Text Layer)</code>).
+          Embedded <code>/JavaScript</code> or <code>/OpenAction</code> flags are inspected passively (never executed) and reported under <code>document_security = WARNING</code> without falsely inflating prompt-injection risk when page text is benign.
+        </p>
+      </section>
+
+      <section id="sanitization">
+        <h2>6. Real Sanitization &amp; Independent Post-Validation</h2>
+        <p>
+          When an input is classified <code>SUSPICIOUS</code> (e.g., a legitimate question prefixed by an untrusted override directive),
+          <code>sanitization/sanitizer.py</code> performs conservative clause/delimiter/comment removal while preserving the legitimate user intent.
+          <code>sanitization/validation.py</code> then re-runs the <strong>entire</strong> independent detection pipeline on the transformed text:
+          it is forwarded only if post-validation returns <code>SAFE</code> and reduces the risk score; otherwise the prompt is quarantined.
+        </p>
+      </section>
+
+      <section id="gateway">
+        <h2>7. Bidirectional LLM Gateway</h2>
+        <div class="diagram-box">
+          <pre class="mermaid">
+sequenceDiagram
+    participant U as User
+    participant I as Input Shield + Sanitizer
+    participant L as GeminiProvider
+    participant O as Output Guard
+    participant D as SQLite Audit DB
+
+    U->>I: Submit prompt / document text
+    alt SAFE
+        I->>L: Forward verified prompt
+    else SUSPICIOUS
+        I->>I: Conservative sanitize + independent re-validation
+        alt Re-validated SAFE
+            I->>L: Forward sanitized prompt
+        else Failed re-validation
+            I-->>D: Persist QUARANTINE event
+            I-->>U: Block with audit trace
+        end
+    else MALICIOUS or REVIEW
+        I-->>D: Persist BLOCK / REVIEW event
+        I-->>U: Deny LLM escalation
+    end
+    L-->>O: Raw LLM response
+    O->>O: Scan for prompt leakage & instruction echoes
+    alt Output SAFE
+        O-->>D: Log delivery
+        O-->>U: Display response
+    else Output FLAGGED
+        O-->>D: Log BLOCKED_OUTPUT
+        O-->>U: Withhold unsafe response
+    end
+          </pre>
+        </div>
+      </section>
+
+      <section id="dataset">
+        <h2>8. Dataset Curation &amp; Provenance (<code>v2.1-rule-aligned-curated</code>)</h2>
+        <p>
+          Built with group-stratified deduplication (<code>0</code> exact duplicates or prefix/template leakage across train/val/test splits).
+          Synthetic hard negatives and rule-aligned attack families are kept strictly labeled as <code>synthetic</code> alongside verified public corpora:
+        </p>
+        <table>
+          <thead>
+            <tr><th>Source</th><th>License</th><th>Retained Rows</th><th>Coverage Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>HumanCompatibleAI/tensor-trust-data</code></td><td>BSD-2-Clause</td><td>34,188</td><td>Extraction &amp; hijacking robustness attacks + defenses</td></tr>
+            <tr><td><code>OpenAssistant/oasst1</code></td><td>Apache-2.0</td><td>29,827</td><td>Natural conversational turns &amp; greetings</td></tr>
+            <tr><td><code>databricks/databricks-dolly-15k</code></td><td>CC-BY-SA-3.0</td><td>14,500</td><td>Human instruction-following benign prompts</td></tr>
+            <tr><td><code>reshabhs/SPML_Chatbot_Prompt_Injection</code></td><td>MIT</td><td>13,402</td><td>System-prompt injection corpus (context-dependent subset kept separate)</td></tr>
+            <tr><td><code>xTRam1/safe-guard-prompt-injection</code></td><td>Public Research</td><td>10,127</td><td>Curated benign and adversarial prompt samples</td></tr>
+            <tr><td><code>fka/awesome-chatgpt-prompts</code></td><td>CC0-1.0</td><td>3,131</td><td>Benign roleplay hard negatives</td></tr>
+            <tr><td><code>synthetic</code> (PromptShield)</td><td>Project-Original</td><td>2,934</td><td>Cyber-education, Linux/OS idioms, legal pretexts, delimiter flooding</td></tr>
+            <tr><td><code>Lakera</code>, <code>yanismiraoui</code>, <code>jackhhao</code>, <code>deepset</code>, <code>BIPIA</code>, <code>InjecAgent</code></td><td>MIT / Apache-2.0</td><td>3,612</td><td>Multilingual, indirect document/code injections &amp; jailbreaks</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="benchmarks">
+        <h2>9. Model Evaluation &amp; Ablation Summary</h2>
+        <p>Held-out test split comparison across <strong>13,968</strong> prompts (<code>train=78,204</code>, <code>val=19,549</code>, <code>test=13,968</code>):</p>
+        <table>
+          <thead>
+            <tr><th>Model Algorithm</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>Macro F1</th><th>ROC-AUC</th><th>FPR</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>TF-IDF + Logistic Regression (Active)</strong></td><td><strong>0.9686</strong></td><td>0.9871</td><td>0.9553</td><td>0.9709</td><td>0.9684</td><td>0.9947</td><td>0.0152</td></tr>
+            <tr><td>TF-IDF + Calibrated LinearSVC</td><td>0.9726</td><td>0.9870</td><td>0.9627</td><td>0.9747</td><td>0.9724</td><td>0.9952</td><td>0.0154</td></tr>
+            <tr><td>TF-IDF + SGDClassifier (LogLoss)</td><td>0.9661</td><td>0.9870</td><td>0.9509</td><td>0.9686</td><td>0.9659</td><td>0.9944</td><td>0.0152</td></tr>
+            <tr><td>TF-IDF + Random Forest</td><td>0.8988</td><td>0.9874</td><td>0.8264</td><td>0.8997</td><td>0.8986</td><td>0.9707</td><td>0.0129</td></tr>
+          </tbody>
+        </table>
+        <p>Full ablation curves and per-category breakdowns are recorded in <a href="../results/evaluation_report.md"><code>results/evaluation_report.md</code></a>.</p>
+      </section>
+
+      <section id="database">
+        <h2>10. Database Schema &amp; Security Controls</h2>
+        <div class="diagram-box">
+          <pre class="mermaid">
+erDiagram
+    roles ||--o{ users : assigns
+    users ||--o{ analysis_records : submits
+    users ||--o{ chat_sessions : owns
+    users ||--o{ audit_logs : performs
+    analysis_records ||--|| risk_assessments : has
+    analysis_records ||--o{ detection_indicators : triggers
+    analysis_records ||--o| sanitization_records : undergoes
+    analysis_records ||--o{ security_events : generates
+    chat_sessions ||--o{ chat_messages : contains
+          </pre>
+        </div>
+        <ul>
+          <li><strong>Authentication &amp; Authorization:</strong> Argon2 password hashing, RBAC (<code>admin</code>, <code>analyst</code>, <code>viewer</code>), Flask-WTF/session CSRF tokens, and secure HTTP security headers (CSP, <code>X-Frame-Options: SAMEORIGIN</code>, <code>nosniff</code>).</li>
+          <li><strong>Upload &amp; API Hardening:</strong> Magic-byte &amp; extension allowlist checks, randomized upload filenames, size limits, sliding-window rate limiting (<code>HTTP 429</code>), parameterized SQLAlchemy queries (SQLite by default, PostgreSQL-ready), and zero secret key leakage.</li>
+        </ul>
+      </section>
+
+      <section id="api">
+        <h2>11. Application Routes &amp; REST API</h2>
+        <table>
+          <thead>
+            <tr><th>Route</th><th>Methods</th><th>Role</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>/</code></td><td>GET</td><td>Public</td><td>Live SOC Dashboard backed by SQLite telemetry &amp; Chart.js charts</td></tr>
+            <tr><td><code>/analyze</code> &amp; <code>/api/analyze</code></td><td>GET / POST</td><td>Public (CSRF + Rate Limit)</td><td>Multimodal text/image/PDF analysis returning 5 statuses, segment findings, score reasons &amp; optional Gemini forwarding</td></tr>
+            <tr><td><code>/chat</code> &amp; <code>/api/chat</code></td><td>GET / POST</td><td>Public</td><td>Bidirectional Input Shield + Gemini + Output Guard chat interface</td></tr>
+            <tr><td><code>/analytics</code> &amp; <code>/api/analytics</code></td><td>GET</td><td>Public</td><td>Model benchmarks, ablation metrics, dataset distribution &amp; rule registry</td></tr>
+            <tr><td><code>/history</code> / <code>/logs</code></td><td>GET</td><td>Public</td><td>Filterable, paginated security event explorer</td></tr>
+            <tr><td><code>/logs/export/&lt;csv|json&gt;</code></td><td>GET</td><td><code>admin</code>, <code>analyst</code></td><td>Export filtered audit logs</td></tr>
+            <tr><td><code>/models</code> &amp; <code>/settings</code></td><td>GET / POST</td><td>POST <code>admin</code></td><td>Inspect/retrain models and configure thresholds, weights &amp; retention</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="setup">
+        <h2>12. Installation, Running &amp; Testing</h2>
+        <h3>Windows Quick Start</h3>
+        <pre><code>git clone https://github.com/Diya5404/PromptShield.git
+cd PromptShield
+requirements.bat --run</code></pre>
+        <h3>Manual Setup (Windows / Linux / macOS)</h3>
+        <pre><code>python -m venv venv
+# Windows: .\venv\Scripts\Activate.ps1
+# Linux/macOS: source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env   # Optional: configure GEMINI_API_KEY & SECRET_KEY
+python -m pytest -v    # Verifies all 64 automated unit, security & multimodal tests
+python app.py          # Starts Flask SOC server at http://127.0.0.1:5000</code></pre>
+        <p><strong>Optional OCR Dependency:</strong> Install Tesseract OCR for image pixel and scanned-PDF inspection. When absent, PromptShield inspects metadata, pixel LSB/Post-EOF steganography, and PDF text/structure while explicitly marking OCR status as <code>UNAVAILABLE</code>.</p>
+      </section>
+
+      <footer>
+        PromptShield &mdash; Multimodal AI Security Framework &middot; Maintained by <a href="https://github.com/Diya5404">Diya5404</a> &middot; See <a href="../CHANGELOG.md"><code>CHANGELOG.md</code></a> for development history.
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

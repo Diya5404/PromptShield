@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Analyze Input — PromptShield{% endblock %}
+{% block content %}
+
+<div class="mb-3">
+  <h2 class="mb-1 fw-bold">Multimodal Prompt Injection Analyzer</h2>
+  <p class="text-muted mb-0">Submit text, an image (PNG/JPG/JPEG/BMP/WEBP), or a PDF document. Inputs are validated, extracted, scored through the hybrid engine, and enforced by the real security policy.</p>
+</div>
+
+<ul class="nav nav-pills ps-tabs mb-4" id="inputTabs" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link active" id="tab-text-btn" data-bs-toggle="pill" data-bs-target="#tab-text" type="button">
+      Text Input
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="tab-image-btn" data-bs-toggle="pill" data-bs-target="#tab-image" type="button">
+      Image (OCR + Metadata)
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="tab-pdf-btn" data-bs-toggle="pill" data-bs-target="#tab-pdf" type="button">
+      PDF Document
+    </button>
+  </li>
+</ul>
+
+{% if not ml_ready %}
+<div class="alert alert-warning bg-dark text-warning border-warning">
+  ML model artifact is not loaded. Rule-based and contextual detection will run, while ML risk factor will show as unavailable.
+</div>
+{% endif %}
+
+<div class="ps-card">
+  <div class="tab-content">
+
+    <div class="tab-pane fade show active" id="tab-text">
+      <form class="ps-analyze-form" method="POST" action="{{ url_for('analyze_submit') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="input_type" value="text">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Prompt / Text Content</label>
+          <textarea class="form-control" name="text_content" rows="7" maxlength="25000"
+            placeholder="Paste a direct prompt, indirect document excerpt, or encoded payload..." required></textarea>
+        </div>
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" id="fwdText" name="forward_to_llm" value="1">
+          <label class="form-check-label small text-muted" for="fwdText">
+            Forward cleared (or safely sanitized) prompt to Gemini Gateway + Output Guard
+          </label>
+        </div>
+        <button type="submit" class="btn ps-btn-primary px-4">Analyze &amp; Enforce Policy</button>
+      </form>
+    </div>
+
+    <div class="tab-pane fade" id="tab-image">
+      <form class="ps-analyze-form" method="POST" action="{{ url_for('analyze_submit') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="input_type" value="image">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Upload Image (PNG, JPG, JPEG, BMP, WEBP &mdash; max {{ policy.max_upload_mb or 10 }} MB)</label>
+          <input class="form-control" type="file" name="file_content" accept=".png,.jpg,.jpeg,.bmp,.webp" required>
+          <small class="text-muted">Magic-byte signature &amp; MIME type are verified before Tesseract OCR + metadata inspection.
+            {% if ocr_available %}
+              <span class="badge ps-badge-safe ms-1">OCR Ready</span>
+            {% else %}
+              <span class="badge ps-badge-suspicious ms-1">OCR Binary Missing (Metadata Fallback)</span>
+            {% endif %}
+          </small>
+        </div>
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" id="fwdImg" name="forward_to_llm" value="1">
+          <label class="form-check-label small text-muted" for="fwdImg">
+            Forward cleared content to Gemini Gateway + Output Guard
+          </label>
+        </div>
+        <button type="submit" class="btn ps-btn-primary px-4">Scan Image</button>
+      </form>
+    </div>
+
+    <div class="tab-pane fade" id="tab-pdf">
+      <form class="ps-analyze-form" method="POST" action="{{ url_for('analyze_submit') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="input_type" value="pdf">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Upload PDF Document (max {{ policy.max_upload_mb or 10 }} MB)</label>
+          <input class="form-control" type="file" name="file_content" accept=".pdf" required>
+          <small class="text-muted">Extracts multi-page text, metadata, form fields, URI annotations, /JavaScript indicators, and OCR on scanned pages.
+            {% if ocr_available %}
+              <span class="badge ps-badge-safe ms-1">Scanned-Page OCR Ready</span>
+            {% else %}
+              <span class="badge ps-badge-suspicious ms-1">Text/Metadata Extraction Only (Tesseract Missing)</span>
+            {% endif %}
+          </small>
+        </div>
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" id="fwdPdf" name="forward_to_llm" value="1">
+          <label class="form-check-label small text-muted" for="fwdPdf">
+            Forward cleared content to Gemini Gateway + Output Guard
+          </label>
+        </div>
+        <button type="submit" class="btn ps-btn-primary px-4">Scan PDF</button>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<div class="ps-steps mt-4">
+  <span class="ps-step active">1. Validation &amp; Extraction</span>
+  <span class="ps-step">2. Rule + ML + Contextual Scan</span>
+  <span class="ps-step">3. Sanitization / Blocking</span>
+  <span class="ps-step">4. Audited Verdict</span>
+</div>
+
+{% endblock %}

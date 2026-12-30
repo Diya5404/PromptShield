@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Models &amp; Dataset — PromptShield{% endblock %}
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="mb-1 fw-bold">Model &amp; Dataset Management</h2>
+    <small class="text-muted">Versioned ML model registry, dataset provenance statistics, and admin-controlled retraining.</small>
+  </div>
+  {% if current_user and current_user.role == 'admin' %}
+  <form method="POST" action="{{ url_for('train_model_route') }}" class="m-0">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn ps-btn-primary btn-sm">Retrain &amp; Benchmark All Models</button>
+  </form>
+  {% else %}
+  <a href="{{ url_for('login_page', next='/models') }}" class="btn btn-sm btn-outline-warning">Admin Sign-In Required to Train/Switch Models</a>
+  {% endif %}
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="ps-card h-100">
+      <h5 class="fw-bold mb-3">Active Production Model</h5>
+      <ul class="ps-checklist">
+        <li><b>Version:</b> <code>{{ active_model.version }}</code></li>
+        <li><b>Algorithm:</b> {{ active_model.algorithm }}</li>
+        <li><b>Dataset Version:</b> <code>{{ active_model.dataset_version }}</code></li>
+        <li><b>Trained At:</b> {{ active_model.trained_at or 'N/A' }}</li>
+      </ul>
+      {% if active_model.metrics %}
+      <hr class="border-secondary">
+      <div class="row text-center g-2">
+        <div class="col-3"><div class="small text-muted">Accuracy</div><b>{{ "%.4f"|format(active_model.metrics.accuracy or 0) }}</b></div>
+        <div class="col-3"><div class="small text-muted">F1 Score</div><b>{{ "%.4f"|format(active_model.metrics.f1_score or 0) }}</b></div>
+        <div class="col-3"><div class="small text-muted">ROC-AUC</div><b>{{ "%.4f"|format(active_model.metrics.roc_auc or 0) }}</b></div>
+        <div class="col-3"><div class="small text-muted">FPR</div><b>{{ "%.4f"|format(active_model.metrics.fpr or 0) }}</b></div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="ps-card h-100">
+      <h5 class="fw-bold mb-3">Dataset Summary &amp; Leakage Verification</h5>
+      {% if ds_stats %}
+      <div class="row g-2 mb-3">
+        <div class="col-sm-3"><div class="small text-muted">Total Rows</div><b>{{ "{:,}".format(ds_stats.total_samples) }}</b></div>
+        <div class="col-sm-3"><div class="small text-muted">Benign (0)</div><b class="text-success">{{ "{:,}".format(ds_stats.benign_count) }}</b></div>
+        <div class="col-sm-3"><div class="small text-muted">Injection (1)</div><b class="text-danger">{{ "{:,}".format(ds_stats.malicious_count) }}</b></div>
+        <div class="col-sm-3"><div class="small text-muted">Split Overlap</div><b class="text-info">{{ ds_stats.exact_split_overlap }} exact / {{ ds_stats.group_split_overlap }} grp</b></div>
+      </div>
+      <div class="small text-muted mb-2">
+        Splits: Train={{ "{:,}".format(ds_stats.splits.train) }} &middot; Val={{ "{:,}".format(ds_stats.splits.val) }} &middot; Test={{ "{:,}".format(ds_stats.splits.test) }} &middot; Checksum: <code>{{ ds_stats.checksum }}</code>
+      </div>
+      <div class="small">
+        <b>Verified Sources:</b>
+        {% for src, cnt in ds_stats.sources.items() %}
+          <span class="badge ps-badge-info me-1 mb-1">{{ src }}: {{ "{:,}".format(cnt) }}</span>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-muted mb-0">Dataset statistics not found. Run <code>python data/build_dataset.py</code>.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="ps-card">
+  <h5 class="fw-bold mb-3">Registered Model Versions</h5>
+  {% if models %}
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead>
+        <tr><th>Version</th><th>Algorithm</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>FPR</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for m in models %}
+        {% set met = m.metrics if m.metrics is defined else m %}
+        <tr>
+          <td><code>{{ m.version }}</code></td>
+          <td>{{ m.algorithm }}</td>
+          <td>{{ "%.4f"|format(met.accuracy or 0) }}</td>
+          <td>{{ "%.4f"|format(met.precision or 0) }}</td>
+          <td>{{ "%.4f"|format(met.recall or 0) }}</td>
+          <td><b>{{ "%.4f"|format(met.f1_score or 0) }}</b></td>
+          <td>{{ "%.4f"|format(met.fpr or 0) }}</td>
+          <td>
+            {% if m.is_active %}
+              <span class="badge ps-badge-safe">Active</span>
+            {% else %}
+              <span class="badge bg-secondary">Archived</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if not m.is_active and current_user and current_user.role == 'admin' %}
+            <form method="POST" action="{{ url_for('activate_model_route') }}" class="m-0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="version" value="{{ m.version }}">
+              <button type="submit" class="btn btn-sm btn-outline-info">Activate</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted mb-0">No trained model versions registered yet.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

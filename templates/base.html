@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}PromptShield SOC{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg ps-navbar sticky-top">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand ps-brand" href="{{ url_for('index') }}">
+      <span class="ps-shield">&#128737;</span> PromptShield <span class="badge ps-badge-info ms-1" style="font-size:0.65rem;">SOC</span>
+    </a>
+    <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+        <li class="nav-item"><a class="nav-link ps-nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link ps-nav-link {% if request.endpoint in ('analyze_page','analyze_submit') %}active{% endif %}" href="{{ url_for('analyze_page') }}">Analyze</a></li>
+        <li class="nav-item"><a class="nav-link ps-nav-link {% if request.endpoint == 'chat_page' %}active{% endif %}" href="{{ url_for('chat_page') }}">Shielded Chat</a></li>
+        <li class="nav-item"><a class="nav-link ps-nav-link {% if request.endpoint == 'analytics_page' %}active{% endif %}" href="{{ url_for('analytics_page') }}">Analytics</a></li>
+        <li class="nav-item"><a class="nav-link ps-nav-link {% if request.endpoint == 'history' %}active{% endif %}" href="{{ url_for('history') }}">Event Logs</a></li>
+        <li class="nav-item"><a class="nav-link ps-nav-link {% if request.endpoint == 'models_page' %}active{% endif %}" href="{{ url_for('models_page') }}">Models &amp; Data</a></li>
+        <li class="nav-item"><a class="nav-link ps-nav-link {% if request.endpoint == 'settings_page' %}active{% endif %}" href="{{ url_for('settings_page') }}">Settings</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-2">
+        {% if current_user %}
+          <span class="ps-status-pill ps-badge-info">{{ current_user.username }} ({{ current_user.role }})</span>
+          <form method="POST" action="{{ url_for('logout_route') }}" class="m-0">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-light">Sign Out</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('login_page') }}" class="btn btn-sm ps-btn-primary">Sign In</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="container-fluid px-4 ps-container">
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-info alert-dismissible fade show bg-dark text-light border-info" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="ps-footer text-center">
+  <small>PromptShield &mdash; Multimodal AI Security Middleware &amp; Bidirectional LLM Gateway &middot; Local SOC Platform</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
